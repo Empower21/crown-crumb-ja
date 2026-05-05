@@ -10,8 +10,161 @@ import type { VendorEvent } from '@/types';
 //
 // When adding new events, include a `sourceUrl` so vendors can verify
 // dates + booth availability directly with the host before registering.
+//
+// Recurring events (weekly / monthly) are expanded into one card per
+// occurrence using the helpers below — see Kingston Night Market,
+// Mosaic Saturday Market, Hope Gardens Last-Sunday Pop-Up, Kingston Dub
+// Club Sunday Night, and Kingston Creative Art Walk.
+//
+// "Places" (Coronation Market, Cross Roads Market, the Ocho Rios /
+// Mobay / Negril Craft Markets, etc.) are intentionally NOT in this
+// file — they're permanent vendor locations, not scheduled events.
 
-export const events: VendorEvent[] = [
+// --- recurrence helpers ---------------------------------------------------
+
+function isoDate(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+
+function weekly(
+  base: Omit<VendorEvent, 'slug' | 'startDate'>,
+  weekday: number, // 0=Sun, 1=Mon, ..., 6=Sat
+  fromDate: string,
+  toDate: string,
+  slugPrefix: string,
+): VendorEvent[] {
+  const out: VendorEvent[] = [];
+  const cursor = new Date(`${fromDate}T00:00:00Z`);
+  const end = new Date(`${toDate}T00:00:00Z`);
+  while (cursor.getUTCDay() !== weekday) cursor.setUTCDate(cursor.getUTCDate() + 1);
+  while (cursor <= end) {
+    const date = isoDate(cursor);
+    out.push({ ...base, slug: `${slugPrefix}-${date}`, startDate: date });
+    cursor.setUTCDate(cursor.getUTCDate() + 7);
+  }
+  return out;
+}
+
+function monthlyByWeekday(
+  base: Omit<VendorEvent, 'slug' | 'startDate'>,
+  weekday: number,
+  ordinal: 1 | 2 | 3 | 4 | -1, // -1 = last occurrence in month
+  fromMonth: string, // YYYY-MM
+  toMonth: string, // YYYY-MM
+  slugPrefix: string,
+): VendorEvent[] {
+  const out: VendorEvent[] = [];
+  const [fromY, fromM] = fromMonth.split('-').map(Number);
+  const [endY, endM] = toMonth.split('-').map(Number);
+  let year = fromY;
+  let month = fromM;
+  while (year < endY || (year === endY && month <= endM)) {
+    let date: Date;
+    if (ordinal === -1) {
+      date = new Date(Date.UTC(year, month, 0)); // last day of (year, month)
+      while (date.getUTCDay() !== weekday) date.setUTCDate(date.getUTCDate() - 1);
+    } else {
+      date = new Date(Date.UTC(year, month - 1, 1));
+      while (date.getUTCDay() !== weekday) date.setUTCDate(date.getUTCDate() + 1);
+      date.setUTCDate(date.getUTCDate() + (ordinal - 1) * 7);
+    }
+    const dateStr = isoDate(date);
+    out.push({ ...base, slug: `${slugPrefix}-${dateStr}`, startDate: dateStr });
+    month++;
+    if (month > 12) {
+      month = 1;
+      year++;
+    }
+  }
+  return out;
+}
+
+// --- recurring event templates --------------------------------------------
+
+const kingstonNightMarketTemplate: Omit<VendorEvent, 'slug' | 'startDate'> = {
+  name: 'Kingston Night Market',
+  category: 'pop-up-market',
+  parish: 'St. Andrew',
+  venue: '8 Hillcrest Avenue (The Post Office HQ)',
+  description:
+    'Tuesday-night artisan market focused on 100% Jamaican-made goods. Recurring weekly slot — small-batch baked items pair well with crafts and food trucks.',
+  source: 'instagram',
+  sourceLabel: '@knm.jamaica',
+  sourceUrl: 'https://www.instagram.com/knm.jamaica/',
+  vendorContact: 'DM @knm.jamaica or comment "VENDOR" for booth fee, requirements, and weekly calendar',
+  vendorFee: null,
+  confirmed: true,
+  tags: ['weekly', 'tuesday', 'artisan', 'jamaican-made'],
+};
+
+const mosaicSaturdayTemplate: Omit<VendorEvent, 'slug' | 'startDate'> = {
+  name: 'Mosaic Saturday Market',
+  category: 'pop-up-market',
+  parish: 'St. Andrew',
+  venue: 'Jamaica Society for the Blind, 111 1/2 Old Hope Road, Liguanea',
+  description:
+    'Every-Saturday artisan market on JSB grounds, 10am – 6pm. Active vendor call — DM organiser for application form, table options, and category rules.',
+  source: 'instagram',
+  sourceLabel: 'Mosaic Saturday Market vendor call',
+  sourceUrl: 'https://www.instagram.com/p/DXKA3OjEbgI/',
+  vendorContact: 'DM Mosaic on Instagram for vendor application + table/electricity options',
+  vendorFee: null,
+  confirmed: true,
+  tags: ['weekly', 'saturday', 'liguanea', 'artisan'],
+};
+
+const hopeGardensLastSundayTemplate: Omit<VendorEvent, 'slug' | 'startDate'> = {
+  name: 'Hope Gardens Last-Sunday Pop-Up',
+  category: 'pop-up-market',
+  parish: 'St. Andrew',
+  venue: 'Hope Gardens (Royal Botanic Gardens)',
+  description:
+    "Monthly family pop-up at Hope Gardens — last Sunday of every month. Food, art, and kids' activities. Recurring slot worth standing in for steady Kingston/St. Andrew exposure.",
+  source: 'community',
+  sourceLabel: 'Royal Botanic Gardens, Hope',
+  sourceUrl: 'https://hrbg.org.jm/',
+  vendorContact: 'sales@hrbg.org.jm | 876-927-1257 — ask for approved market promoters',
+  vendorFee: null,
+  confirmed: true,
+  tags: ['monthly', 'last-sunday', 'family', 'recurring'],
+};
+
+const kingstonDubClubTemplate: Omit<VendorEvent, 'slug' | 'startDate'> = {
+  name: 'Kingston Dub Club Sunday Night',
+  category: 'music-festival',
+  parish: 'St. Andrew',
+  venue: '7B Skyline Drive, Kingston',
+  description:
+    'Weekly Sunday-night reggae / dub session, 5pm – midnight. Strong tourist + local crowd. Vending requires direct approval — call/email/DM the venue.',
+  source: 'instagram',
+  sourceLabel: '@kingstondubclub',
+  sourceUrl: 'https://www.instagram.com/kingstondubclub/',
+  vendorContact: '876-815-1184 | sholintemple@gmail.com',
+  vendorFee: null,
+  confirmed: false,
+  tags: ['weekly', 'sunday', 'music', 'tourist'],
+};
+
+const kingstonCreativeArtWalkTemplate: Omit<VendorEvent, 'slug' | 'startDate'> = {
+  name: 'Kingston Creative Art Walk',
+  category: 'craft-fair',
+  parish: 'Kingston',
+  venue: 'Water Lane, Downtown Kingston',
+  description:
+    'Monthly art walk turning downtown Kingston into an open-air gallery. Pop-up vendors line the lanes — baked goods, crafts, art, and jewellery. High foot traffic, tourist & local mix.',
+  source: 'instagram',
+  sourceLabel: '@kingstoncreativeja',
+  sourceUrl: 'https://www.instagram.com/kingstoncreativeja/',
+  vendorContact: 'DM @kingstoncreativeja or email hello@kingstoncreative.org',
+  vendorFee: 3500,
+  confirmed: true,
+  tags: ['downtown', 'monthly', 'tourist-heavy', 'first-sunday'],
+};
+
+// --- one-off events (specific dates) --------------------------------------
+
+const oneOffEvents: VendorEvent[] = [
+  // === Pre-existing curator entries (Danielle's originals) — DO NOT MODIFY ===
   {
     slug: 'kingston-creative-art-walk-may-2026',
     name: 'Kingston Creative Art Walk',
@@ -31,40 +184,6 @@ export const events: VendorEvent[] = [
     tags: ['downtown', 'monthly', 'tourist-heavy', 'first-sunday'],
   },
   {
-    slug: 'kingston-night-market-may-2026',
-    name: 'Kingston Night Market (Weekly Tuesday)',
-    category: 'pop-up-market',
-    startDate: '2026-05-05',
-    parish: 'St. Andrew',
-    venue: '8 Hillcrest Avenue (The Post Office HQ)',
-    description:
-      'Tuesday-night artisan market focused on 100% Jamaican-made goods. Recurring weekly slot — small-batch baked items pair well with crafts and food trucks. Vendor calendar runs through December.',
-    source: 'instagram',
-    sourceLabel: '@knm.jamaica',
-    sourceUrl: 'https://www.instagram.com/knm.jamaica/',
-    vendorContact: 'DM @knm.jamaica or comment "VENDOR" for booth fee, requirements, and weekly calendar',
-    vendorFee: null,
-    confirmed: true,
-    tags: ['weekly', 'tuesday', 'artisan', 'jamaican-made'],
-  },
-  {
-    slug: 'mosaic-saturday-market-may-2026',
-    name: 'Mosaic Saturday Market (Weekly)',
-    category: 'pop-up-market',
-    startDate: '2026-05-09',
-    parish: 'St. Andrew',
-    venue: 'Jamaica Society for the Blind, 111 1/2 Old Hope Road, Liguanea',
-    description:
-      'Every-Saturday artisan market on JSB grounds, 10am–6pm. Active vendor call — DM organiser for the registration form, table options, and category rules. Loyal Liguanea audience.',
-    source: 'instagram',
-    sourceLabel: 'Mosaic Saturday Market vendor call',
-    sourceUrl: 'https://www.instagram.com/p/DXKA3OjEbgI/',
-    vendorContact: 'DM Mosaic on Instagram for vendor application + table/electricity options',
-    vendorFee: null,
-    confirmed: true,
-    tags: ['weekly', 'saturday', 'liguanea', 'artisan'],
-  },
-  {
     slug: 'devon-house-i-scream-fest-may-2026',
     name: 'Devon House I-Scream Vendor Village',
     category: 'food-expo',
@@ -72,7 +191,7 @@ export const events: VendorEvent[] = [
     parish: 'St. Andrew',
     venue: 'Devon House, Hope Road',
     description:
-      'Mother\'s Day vendor village at Devon House. Ice cream pairs well with baked goods — cupcakes, cookies, and petit fours move fast. Booth spaces limited.',
+      "Mother's Day vendor village at Devon House. Ice cream pairs well with baked goods — cupcakes, cookies, and petit fours move fast. Booth spaces limited.",
     source: 'tourism-board',
     sourceLabel: 'Jamaica Tourism Board events calendar',
     sourceUrl: 'https://www.visitjamaica.com/events/',
@@ -90,7 +209,7 @@ export const events: VendorEvent[] = [
     parish: 'St. Catherine',
     venue: 'Emancipation Square, Spanish Town',
     description:
-      'Heritage-themed market celebrating Spanish Town\'s colonial history. Vendors encouraged to showcase Jamaican heritage foods and crafts. Strong parish council support.',
+      "Heritage-themed market celebrating Spanish Town's colonial history. Vendors encouraged to showcase Jamaican heritage foods and crafts. Strong parish council support.",
     source: 'parish-council',
     sourceLabel: 'St. Catherine Municipal Corporation',
     sourceUrl: 'https://www.facebook.com/StCathMuniCorp',
@@ -99,40 +218,6 @@ export const events: VendorEvent[] = [
     vendorFee: 2500,
     confirmed: true,
     tags: ['heritage', 'free-admission', 'family-friendly'],
-  },
-  {
-    slug: 'jcdc-culinary-showcase-may-2026',
-    name: 'JCDC Culinary Arts Showcase — Western/North-East',
-    category: 'cultural-festival',
-    startDate: '2026-05-21',
-    parish: 'St. Mary',
-    venue: 'Anglican Church Hall, Port Maria',
-    description:
-      'JCDC regional culinary competition covering Westmoreland, Hanover, St. James, Trelawny, St. Ann, St. Mary, and Portland. Strong networking value with judges, ministry contacts, and parish food entrepreneurs — confirm vending permissions before showing up with product.',
-    source: 'jcdc',
-    sourceLabel: 'Jamaica Cultural Development Commission',
-    sourceUrl: 'https://jcdc.gov.jm/',
-    vendorContact: 'business@jcdc.gov.jm | info@jcdc.gov.jm | 876-926-5726',
-    vendorFee: null,
-    confirmed: false,
-    tags: ['culinary', 'jcdc', 'networking', 'competition'],
-  },
-  {
-    slug: 'hope-gardens-last-sunday-may-2026',
-    name: 'Hope Gardens Last-Sunday Pop-Up',
-    category: 'pop-up-market',
-    startDate: '2026-05-31',
-    parish: 'St. Andrew',
-    venue: 'Hope Gardens (Royal Botanic Gardens)',
-    description:
-      'Monthly family pop-up at Hope Gardens — last Sunday of every month. Food, art, and kids\' activities. Recurring slot worth standing in for steady Kingston/St. Andrew exposure year-round.',
-    source: 'community',
-    sourceLabel: 'Royal Botanic Gardens, Hope',
-    sourceUrl: 'https://hrbg.org.jm/',
-    vendorContact: 'sales@hrbg.org.jm | 876-927-1257 — ask for approved market promoters',
-    vendorFee: null,
-    confirmed: true,
-    tags: ['monthly', 'last-sunday', 'family', 'recurring'],
   },
   {
     slug: 'mobay-summer-fest-june-2026',
@@ -154,23 +239,6 @@ export const events: VendorEvent[] = [
     tags: ['tourist-heavy', 'cruise', 'two-day', 'premium'],
   },
   {
-    slug: 'kingston-kitchen-july-2026',
-    name: 'Kingston Kitchen 2026',
-    category: 'food-expo',
-    startDate: '2026-07-04',
-    parish: 'St. Andrew',
-    venue: 'Hope Gardens',
-    description:
-      'Annual culinary event at Hope Gardens with an open Become A Vendor application path. Strong fit for premium baked goods — paid-attendance Kingston food crowd, plated-dessert price point lands well.',
-    source: 'other',
-    sourceLabel: 'Kingston Kitchen official site',
-    sourceUrl: 'https://kgnkitchen.com/',
-    vendorContact: 'Apply via "Become A Vendor" link on kgnkitchen.com',
-    vendorFee: null,
-    confirmed: true,
-    tags: ['annual', 'culinary', 'paid-event', 'kingston'],
-  },
-  {
     slug: 'portland-jerk-festival-july-2026',
     name: 'Portland Jerk Festival — Vendor Village',
     category: 'cultural-festival',
@@ -187,24 +255,6 @@ export const events: VendorEvent[] = [
     vendorFee: 12000,
     confirmed: true,
     tags: ['cultural', 'tourist-heavy', 'music', 'annual'],
-  },
-  {
-    slug: 'reggae-sumfest-july-2026',
-    name: 'Reggae Sumfest — Vendor Village',
-    category: 'music-festival',
-    startDate: '2026-07-12',
-    endDate: '2026-07-18',
-    parish: 'St. Ann',
-    venue: 'Plantation Cove',
-    description:
-      "Jamaica's flagship reggae festival — week-long programming with food, merch, and craft vendors. Application is portal-based via the official site. Tourist-heavy peak nights, premium pricing absorbs well.",
-    source: 'other',
-    sourceLabel: 'Reggae Sumfest application portal',
-    sourceUrl: 'https://reggaesumfest.com/',
-    vendorContact: 'Create vendor application at reggaesumfest.com/account?tab=track',
-    vendorFee: null,
-    confirmed: true,
-    tags: ['music-festival', 'flagship', 'tourist-heavy', 'multi-day'],
   },
   {
     slug: 'emancipation-heritage-expo-july-2026',
@@ -224,42 +274,6 @@ export const events: VendorEvent[] = [
     vendorFee: 5000,
     confirmed: true,
     tags: ['heritage', 'holiday', 'subsidised', 'government-hosted'],
-  },
-  {
-    slug: 'mobay-jerk-food-festival-august-2026',
-    name: 'Mobay Jerk & Food Festival',
-    category: 'food-expo',
-    startDate: '2026-08-01',
-    parish: 'St. James',
-    venue: 'Catherine Hall Entertainment Complex',
-    description:
-      'Annual jerk and food festival in Montego Bay. Sweet vendors round out the savoury jerk row well — cakes, pastries, and cold drinks move quickly. Vendor pack not yet published; DM the official page for the 2026 application.',
-    source: 'tourism-board',
-    sourceLabel: 'Visit Jamaica events calendar',
-    sourceUrl: 'https://www.visitjamaica.com/blog/post/events-happening-in-jamaica/',
-    vendorContact: 'Contact Mobay Jerk Festival official channels for vendor pack and health permit requirements',
-    vendorFee: null,
-    confirmed: false,
-    tags: ['food', 'jerk', 'mobay', 'tourist-heavy'],
-  },
-  {
-    slug: 'denbigh-agricultural-show-august-2026',
-    name: 'Denbigh Agricultural, Industrial & Food Show',
-    category: 'expo-trade',
-    startDate: '2026-08-01',
-    endDate: '2026-08-03',
-    parish: 'Clarendon',
-    venue: 'Denbigh Showground, May Pen',
-    description:
-      "Jamaica's largest agricultural show — 50 acres of indoor/outdoor exhibit space across the Independence weekend. Strong fit for value-added baked goods using local produce. Booth fees tiered by exhibitor category — apply early through JAS.",
-    source: 'other',
-    sourceLabel: 'Jamaica Agricultural Society (JAS)',
-    sourceUrl: 'https://jas.gov.jm/Exhibitors.html',
-    vendorContact: 'adminjas114@gmail.com | 876-922-0610',
-    registrationDeadline: '2026-07-22',
-    vendorFee: null,
-    confirmed: true,
-    tags: ['agriculture', 'flagship', 'three-day', 'independence-weekend'],
   },
   {
     slug: 'independence-village-august-2026',
@@ -297,25 +311,6 @@ export const events: VendorEvent[] = [
     tags: ['monthly', 'farmers', 'central-jamaica', 'low-fee'],
   },
   {
-    slug: 'animecom-fest-august-2026',
-    name: 'AnimeCom Fest 2026',
-    category: 'expo-trade',
-    startDate: '2026-08-15',
-    endDate: '2026-08-16',
-    parish: 'Kingston',
-    venue: 'National Arena, Kingston',
-    description:
-      'Anime and pop-culture convention with a creative market floor. Niche but high-conversion audience for character-themed cookies, cupcakes, and gift bundles. Final booth registration phase closes June 25.',
-    source: 'other',
-    sourceLabel: 'AnimeCom Fest official site',
-    sourceUrl: 'https://www.animecomfest.com/exhibit-1',
-    vendorContact: 'registration@animecomfest.com | info@animecomfest.com | 876-233-3610',
-    registrationDeadline: '2026-06-25',
-    vendorFee: null,
-    confirmed: true,
-    tags: ['convention', 'pop-culture', 'creative-market', 'niche'],
-  },
-  {
     slug: 'negril-beach-fest-september-2026',
     name: 'Negril Beach Vendor Village',
     category: 'pop-up-market',
@@ -332,40 +327,6 @@ export const events: VendorEvent[] = [
     vendorFee: 10000,
     confirmed: false,
     tags: ['beach', 'tourist', 'canopy-required', 'western'],
-  },
-  {
-    slug: 'jamaica-bridal-expo-september-2026',
-    name: 'Jamaica Bridal Expo — Kingston Edition',
-    category: 'expo-trade',
-    startDate: '2026-09-13',
-    parish: 'Kingston',
-    venue: 'Kingston (venue TBC)',
-    description:
-      'Annual wedding & lifestyle expo. Wedding cakes, dessert tables, and gift packaging are headline categories — direct fit for premium baked goods and custom orders. Booth access reportedly around JA$20,000; verify via the official exhibitor form.',
-    source: 'other',
-    sourceLabel: 'Jamaica Bridal Expo',
-    sourceUrl: 'https://www.jamaicabridalexpo.com/',
-    vendorContact: 'info@jamaicabridalexpo.com | 876-376-1778 | exhibitor form: form.jotform.com/213607600371851',
-    vendorFee: 20000,
-    confirmed: true,
-    tags: ['wedding', 'expo', 'lifestyle', 'cakes'],
-  },
-  {
-    slug: 'maroon-jerk-fest-october-2026',
-    name: 'Maroon Jerk Fest 2026',
-    category: 'cultural-festival',
-    startDate: '2026-10-17',
-    parish: 'Portland',
-    venue: 'Katawud Village, Ginger House, Rio Grande Valley',
-    description:
-      'Community festival blending Maroon jerk fusion cuisine with crafts, nature, and a Farmers Market component. Smaller than the Portland Jerk Festival — better fit for artisan baked goods with cultural framing.',
-    source: 'community',
-    sourceLabel: 'Katawud Village event page',
-    sourceUrl: 'https://www.katawudvillage.com/event-details/maroon-jerk-fest-2026',
-    vendorContact: 'info@katawudvillage.com | 876-565-7900',
-    vendorFee: null,
-    confirmed: true,
-    tags: ['cultural', 'maroon', 'farmers-market', 'community'],
   },
   {
     slug: 'harmony-hall-craft-october-2026',
@@ -386,24 +347,6 @@ export const events: VendorEvent[] = [
     tags: ['premium', 'boutique', 'sample-required', 'gifting'],
   },
   {
-    slug: 'treasure-beach-food-rum-reggae-november-2026',
-    name: 'Treasure Beach Food, Rum & Reggae Festival',
-    category: 'food-expo',
-    startDate: '2026-11-06',
-    endDate: '2026-11-08',
-    parish: 'St. Elizabeth',
-    venue: 'Treasure Beach',
-    description:
-      'Three-day south-coast festival blending food, rum, and live reggae. Boutique tourist-and-expat audience absorbs premium pricing well. Vendor pack not yet published — reach out via festival socials.',
-    source: 'tourism-board',
-    sourceLabel: 'Visit Jamaica events calendar',
-    sourceUrl: 'https://www.visitjamaica.com/blog/post/events-happening-in-jamaica/',
-    vendorContact: 'Contact festival promoters via official social channels for vendor package and deadlines',
-    vendorFee: null,
-    confirmed: false,
-    tags: ['food', 'south-coast', 'three-day', 'tourist-heavy', 'premium'],
-  },
-  {
     slug: 'christmas-in-may-pen-november-2026',
     name: 'Christmas in May Pen — Vendor Fair',
     category: 'holiday-market',
@@ -411,7 +354,7 @@ export const events: VendorEvent[] = [
     parish: 'Clarendon',
     venue: 'May Pen Civic Centre',
     description:
-      'Kick-off for Clarendon\'s Christmas shopping season. Strong repeat-customer base. Register through the parish council — first-come allocation.',
+      "Kick-off for Clarendon's Christmas shopping season. Strong repeat-customer base. Register through the parish council — first-come allocation.",
     source: 'parish-council',
     sourceLabel: 'Clarendon Municipal Corporation',
     sourceUrl: 'https://www.facebook.com/ClarendonMC',
@@ -458,312 +401,24 @@ export const events: VendorEvent[] = [
     confirmed: true,
     tags: ['christmas-eve', 'all-night', 'traditional', 'permit-required'],
   },
+
+  // === Newly added one-off events from jamaica_vendor_opportunities_2026.xlsx ===
   {
-    slug: 'accompong-maroon-festival-january-2027',
-    name: 'Accompong Maroon Festival 2027',
+    slug: 'jcdc-culinary-showcase-may-2026',
+    name: 'JCDC Culinary Arts Showcase — Western/North-East',
     category: 'cultural-festival',
-    startDate: '2027-01-05',
-    endDate: '2027-01-06',
-    parish: 'St. Elizabeth',
-    venue: 'Accompong Village, Cockpit Country',
+    startDate: '2026-05-21',
+    parish: 'St. Mary',
+    venue: 'Anglican Church Hall, Port Maria',
     description:
-      'Annual Maroon heritage festival celebrated every January 6 — high cultural-tourism draw. Vending requires direct community approval (Accompong representatives + Maroon Fest committee). Coordinate access well in advance.',
-    source: 'community',
-    sourceLabel: 'Maroon Fest Jamaica',
-    sourceUrl: 'https://maroonfestja.com/contact',
-    vendorContact: 'info@stateofaccompong.org | 876-534-2998 | information@kepdltd.com',
-    registrationDeadline: '2026-12-01',
-    vendorFee: null,
-    confirmed: true,
-    tags: ['heritage', 'maroon', 'cockpit-country', 'community-approved'],
-  },
-  {
-    slug: 'craft-market-ocho-rios',
-    name: 'Craft Market — Ocho Rios',
-    category: 'craft-fair',
-    startDate: '2026-05-04',
-    endDate: '2026-12-31',
-    parish: 'St. Ann',
-    venue: 'Ocho Rios Craft Market',
-    description:
-      'Permanent tourist craft market in Ocho Rios. Annual municipal vendor registration runs Apr 1 – Mar 31; licence J$2,500/year plus market user fees.',
-    source: 'parish-council',
-    sourceLabel: 'St. Ann Municipal Corporation / market office',
-    sourceUrl: 'https://localauthorities.gov.jm/services/vendor-registration-and-fees',
-    vendorContact: 'Contact St. Ann Municipal Corporation / market office for stall availability and user fees',
-    vendorFee: 2500,
-    confirmed: true,
-    tags: ['ongoing', 'craft', 'tourist', 'municipal-licence'],
-  },
-  {
-    slug: 'craft-market-montego-bay',
-    name: 'Craft Market — Montego Bay',
-    category: 'craft-fair',
-    startDate: '2026-05-04',
-    endDate: '2026-12-31',
-    parish: 'St. James',
-    venue: 'Montego Bay craft / tourist market areas',
-    description:
-      'Permanent tourist craft market in Montego Bay. Annual municipal vendor registration runs Apr 1 – Mar 31; licence J$2,500/year plus market user fees.',
-    source: 'parish-council',
-    sourceLabel: 'St. James Municipal Corporation / market office',
-    sourceUrl: 'https://localauthorities.gov.jm/services/vendor-registration-and-fees',
-    vendorContact: 'Contact St. James Municipal Corporation / market office for stall availability and fees',
-    vendorFee: 2500,
-    confirmed: true,
-    tags: ['ongoing', 'craft', 'tourist', 'municipal-licence'],
-  },
-  {
-    slug: 'craft-market-negril',
-    name: 'Craft Market — Negril',
-    category: 'craft-fair',
-    startDate: '2026-05-04',
-    endDate: '2026-12-31',
-    parish: 'Westmoreland',
-    venue: 'Negril craft / tourist market areas',
-    description:
-      'Permanent tourist craft market in Negril. Annual municipal vendor registration runs Apr 1 – Mar 31; licence J$2,500/year plus market user fees.',
-    source: 'parish-council',
-    sourceLabel: 'Westmoreland Municipal Corporation / market office',
-    sourceUrl: 'https://localauthorities.gov.jm/services/vendor-registration-and-fees',
-    vendorContact: 'Contact local municipal corporation / market office for stall availability and user fees',
-    vendorFee: 2500,
-    confirmed: true,
-    tags: ['ongoing', 'craft', 'tourist', 'municipal-licence'],
-  },
-  {
-    slug: 'municipal-farmers-markets-islandwide',
-    name: 'Municipal Farmers Markets / Parish Markets',
-    category: 'farmers-market',
-    startDate: '2026-05-04',
-    endDate: '2026-12-31',
-    parish: 'Kingston',
-    venue: 'Municipal/parish markets (islandwide)',
-    description:
-      'Weekly municipal farmers markets across Jamaica. Annual vendor registration J$2,500 plus market user fees. Prioritise Kingston, St. Andrew, St. James, St. Ann, and St. Elizabeth offices.',
-    source: 'parish-council',
-    sourceLabel: 'Local Authorities of Jamaica',
-    sourceUrl: 'https://localauthorities.gov.jm/services/vendor-registration-and-fees',
-    vendorContact: 'Relevant municipal corporation / market clerk',
-    vendorFee: 2500,
-    confirmed: true,
-    tags: ['weekly', 'islandwide', 'municipal-licence', 'low-fee'],
-  },
-  {
-    slug: 'devon-house-craft-with-a-difference-seasonal',
-    name: 'Devon House Craft with a Difference (Seasonal)',
-    category: 'craft-fair',
-    startDate: '2026-05-04',
-    endDate: '2026-12-31',
-    parish: 'St. Andrew',
-    venue: 'Devon House, 26 Hope Road',
-    description:
-      'Seasonal TPDCo + Devon House artisan pop-ups featuring Jamaican-made craft, local products, and gift items. Pop-up calendar TBC; larger showcase planned later in 2026.',
-    source: 'tourism-board',
-    sourceLabel: 'TPDCo / Devon House',
-    sourceUrl: 'https://www.tpdco.org/',
-    vendorContact: 'TPDCo and Devon House official channels for 2026 / holiday pop-up vendor schedule, craft certification, booth fees',
-    vendorFee: null,
-    confirmed: false,
-    tags: ['seasonal', 'craft', 'tpdco', 'devon-house'],
-  },
-  {
-    slug: 'parish-agricultural-shows-monitor',
-    name: 'Parish Agricultural Shows — Monitor',
-    category: 'expo-trade',
-    startDate: '2026-05-04',
-    endDate: '2027-01-30',
-    parish: 'Kingston',
-    venue: 'Parish showgrounds (islandwide)',
-    description:
-      'Parish-level agricultural shows are a strong lower-barrier vendor opportunity when active. 2026 cancellation uncertainty was reported for shows other than Denbigh — verify with JAS before planning.',
-    source: 'other',
-    sourceLabel: 'Jamaica Agricultural Society (JAS)',
-    sourceUrl: 'https://jas.gov.jm/',
-    vendorContact: 'adminjas114@gmail.com | 876-922-0610',
-    vendorFee: null,
-    confirmed: false,
-    tags: ['agriculture', 'parish-level', 'monitor'],
-  },
-  {
-    slug: 'mobay-hip-strip-tourism-popups',
-    name: 'Montego Bay Hip Strip — Tourism Pop-Ups',
-    category: 'pop-up-market',
-    startDate: '2026-05-04',
-    endDate: '2027-01-30',
-    parish: 'St. James',
-    venue: 'Gloucester Avenue / Hip Strip, Montego Bay',
-    description:
-      'Recurring tourist-corridor pop-up ecosystem, not a single event. Build a venue list and contact beach clubs, hotels, and tourism offices for permissions and fees.',
-    source: 'tourism-board',
-    sourceLabel: 'Visit Jamaica',
-    sourceUrl: 'https://www.visitjamaica.com/',
-    vendorContact: 'Venue / promoter-specific; TPDCo guidance',
-    vendorFee: null,
-    confirmed: false,
-    tags: ['ecosystem', 'tourist', 'mobay', 'recurring'],
-  },
-  {
-    slug: 'negril-seven-mile-beach-popups',
-    name: 'Negril / Seven Mile Beach Pop-Ups',
-    category: 'pop-up-market',
-    startDate: '2026-05-04',
-    endDate: '2027-01-30',
-    parish: 'Westmoreland',
-    venue: 'Negril / Seven Mile Beach venues',
-    description:
-      "Tourism-corridor pop-up ecosystem along Negril's Seven Mile Beach. Best handled as outreach pipeline — contact hotels, beach clubs, restaurants, and craft/vendor associations.",
-    source: 'tourism-board',
-    sourceLabel: 'Visit Jamaica',
-    sourceUrl: 'https://www.visitjamaica.com/',
-    vendorContact: 'Venue / promoter-specific; craft market contacts',
-    vendorFee: null,
-    confirmed: false,
-    tags: ['ecosystem', 'beach', 'tourist', 'recurring'],
-  },
-  {
-    slug: 'coronation-market-kingston',
-    name: 'Coronation Market — Downtown Kingston',
-    category: 'farmers-market',
-    startDate: '2026-05-04',
-    endDate: '2027-01-30',
-    parish: 'Kingston',
-    venue: 'Downtown Kingston',
-    description:
-      'Traditional daily/weekly market ecosystem. Permits and stall fees via KSAMC; verify product restrictions and public liability requirements directly.',
-    source: 'parish-council',
-    sourceLabel: 'KSAMC',
-    sourceUrl: 'https://ksac.gov.jm/',
-    vendorContact: 'KSAMC / market office direct inquiry',
-    vendorFee: null,
-    confirmed: false,
-    tags: ['traditional', 'permit-required', 'downtown'],
-  },
-  {
-    slug: 'cross-roads-market-kingston',
-    name: 'Cross Roads Market — Kingston',
-    category: 'farmers-market',
-    startDate: '2026-05-04',
-    endDate: '2027-01-30',
-    parish: 'Kingston',
-    venue: 'Cross Roads, Kingston',
-    description:
-      'Traditional market ecosystem in Cross Roads. KSAMC / market administration controls stall availability, fees, sanitation and setup requirements.',
-    source: 'parish-council',
-    sourceLabel: 'KSAMC',
-    sourceUrl: 'https://ksac.gov.jm/',
-    vendorContact: 'KSAMC / market office direct inquiry',
-    vendorFee: null,
-    confirmed: false,
-    tags: ['traditional', 'permit-required', 'cross-roads'],
-  },
-  {
-    slug: 'papine-market-kingston',
-    name: 'Papine Market — Kingston',
-    category: 'farmers-market',
-    startDate: '2026-05-04',
-    endDate: '2027-01-30',
-    parish: 'St. Andrew',
-    venue: 'Papine, Kingston',
-    description:
-      'Traditional market ecosystem in Papine. Useful for lower-cost market testing — verify stall fees, permit rules, product category restrictions and peak days.',
-    source: 'parish-council',
-    sourceLabel: 'KSAMC',
-    sourceUrl: 'https://ksac.gov.jm/',
-    vendorContact: 'KSAMC / market office direct inquiry',
-    vendorFee: null,
-    confirmed: false,
-    tags: ['traditional', 'permit-required', 'papine'],
-  },
-  {
-    slug: 'linstead-market-st-catherine',
-    name: 'Linstead Market — St. Catherine',
-    category: 'farmers-market',
-    startDate: '2026-05-04',
-    endDate: '2027-01-30',
-    parish: 'St. Catherine',
-    venue: 'Linstead',
-    description:
-      'Parish-level traditional market ecosystem. Contact St. Catherine Municipal Corporation for stall availability, market days, fees and permits.',
-    source: 'parish-council',
-    sourceLabel: 'St. Catherine Municipal Corporation',
-    sourceUrl: 'https://www.visitjamaica.com/',
-    vendorContact: 'St. Catherine Municipal Corporation / market office direct inquiry',
-    vendorFee: null,
-    confirmed: false,
-    tags: ['traditional', 'permit-required', 'parish-level'],
-  },
-  {
-    slug: 'browns-town-market-st-ann',
-    name: "Brown's Town Market — St. Ann",
-    category: 'farmers-market',
-    startDate: '2026-05-04',
-    endDate: '2027-01-30',
-    parish: 'St. Ann',
-    venue: "Brown's Town",
-    description:
-      'Parish-level market ecosystem useful if targeting the St. Ann / Ocho Rios route. Contact St. Ann Municipal Corporation for stall availability and peak market days.',
-    source: 'parish-council',
-    sourceLabel: 'St. Ann Municipal Corporation',
-    sourceUrl: 'https://www.visitjamaica.com/',
-    vendorContact: 'St. Ann Municipal Corporation / market office direct inquiry',
-    vendorFee: null,
-    confirmed: false,
-    tags: ['traditional', 'permit-required', 'parish-level', 'st-ann'],
-  },
-  {
-    slug: 'savanna-la-mar-market-westmoreland',
-    name: 'Savanna-la-Mar Market — Westmoreland',
-    category: 'farmers-market',
-    startDate: '2026-05-04',
-    endDate: '2027-01-30',
-    parish: 'Westmoreland',
-    venue: 'Savanna-la-Mar',
-    description:
-      'Parish-level vendor ecosystem near the Negril route. Use alongside Negril pop-up outreach. Contact Westmoreland Municipal Corporation for stall / permit fees and allowable products.',
-    source: 'parish-council',
-    sourceLabel: 'Westmoreland Municipal Corporation',
-    sourceUrl: 'https://www.visitjamaica.com/',
-    vendorContact: 'Westmoreland Municipal Corporation / market office direct inquiry',
-    vendorFee: null,
-    confirmed: false,
-    tags: ['traditional', 'permit-required', 'parish-level', 'westmoreland'],
-  },
-  {
-    slug: 'jcdc-national-celebrations-monitor',
-    name: 'JCDC National Celebrations / Parish Festival Events',
-    category: 'cultural-festival',
-    startDate: '2026-05-04',
-    endDate: '2027-01-30',
-    parish: 'Kingston',
-    venue: 'Parish and national venues (islandwide)',
-    description:
-      'Umbrella row for JCDC government / community festival vendor calls. Vendor calls are usually event-specific — email business@jcdc.gov.jm for current opportunities.',
+      'JCDC regional culinary competition covering Westmoreland, Hanover, St. James, Trelawny, St. Ann, St. Mary, and Portland. Strong networking value with judges, ministry contacts, and parish food entrepreneurs — confirm vending permissions before showing up with product.',
     source: 'jcdc',
     sourceLabel: 'Jamaica Cultural Development Commission',
-    sourceUrl: 'https://jcdc.gov.jm/events',
+    sourceUrl: 'https://jcdc.gov.jm/',
     vendorContact: 'business@jcdc.gov.jm | info@jcdc.gov.jm | 876-926-5726',
     vendorFee: null,
     confirmed: false,
-    tags: ['government', 'cultural', 'monitor', 'islandwide'],
-  },
-  {
-    slug: 'kingston-dub-club-sundays',
-    name: 'Kingston Dub Club Sunday Nights',
-    category: 'music-festival',
-    startDate: '2026-05-10',
-    endDate: '2027-01-25',
-    parish: 'St. Andrew',
-    venue: '7B Skyline Drive, Kingston',
-    description:
-      'Weekly Sunday night reggae / dub session, 5pm – midnight. Strong tourist + local crowd. Vending requires direct approval — call/email/DM to ask whether food, craft, merch, or beverage activations are allowed.',
-    source: 'instagram',
-    sourceLabel: '@kingstondubclub',
-    sourceUrl: 'https://www.instagram.com/kingstondubclub/',
-    vendorContact: '876-815-1184 | sholintemple@gmail.com',
-    vendorFee: null,
-    confirmed: false,
-    tags: ['weekly', 'sunday', 'music', 'tourist'],
+    tags: ['culinary', 'jcdc', 'networking', 'competition'],
   },
   {
     slug: 'jaaa-junior-senior-championships-june-2026',
@@ -802,6 +457,41 @@ export const events: VendorEvent[] = [
     tags: ['private', 'hotel', 'sponsor-only'],
   },
   {
+    slug: 'kingston-kitchen-july-2026',
+    name: 'Kingston Kitchen 2026',
+    category: 'food-expo',
+    startDate: '2026-07-04',
+    parish: 'St. Andrew',
+    venue: 'Hope Gardens',
+    description:
+      'Annual culinary event at Hope Gardens with an open Become A Vendor application path. Strong fit for premium baked goods — paid-attendance Kingston food crowd, plated-dessert price point lands well.',
+    source: 'other',
+    sourceLabel: 'Kingston Kitchen official site',
+    sourceUrl: 'https://kgnkitchen.com/',
+    vendorContact: 'Apply via "Become A Vendor" link on kgnkitchen.com',
+    vendorFee: null,
+    confirmed: true,
+    tags: ['annual', 'culinary', 'paid-event', 'kingston'],
+  },
+  {
+    slug: 'reggae-sumfest-july-2026',
+    name: 'Reggae Sumfest — Vendor Village',
+    category: 'music-festival',
+    startDate: '2026-07-12',
+    endDate: '2026-07-18',
+    parish: 'St. Ann',
+    venue: 'Plantation Cove',
+    description:
+      "Jamaica's flagship reggae festival — week-long programming with food, merch, and craft vendors. Application is portal-based via the official site. Tourist-heavy peak nights, premium pricing absorbs well.",
+    source: 'other',
+    sourceLabel: 'Reggae Sumfest application portal',
+    sourceUrl: 'https://reggaesumfest.com/',
+    vendorContact: 'Create vendor application at reggaesumfest.com/account?tab=track',
+    vendorFee: null,
+    confirmed: true,
+    tags: ['music-festival', 'flagship', 'tourist-heavy', 'multi-day'],
+  },
+  {
     slug: 'dream-weekend-july-2026',
     name: 'Dream Weekend',
     category: 'music-festival',
@@ -818,6 +508,42 @@ export const events: VendorEvent[] = [
     vendorFee: null,
     confirmed: false,
     tags: ['party-series', 'sponsor-led', 'negril', 'independence-week'],
+  },
+  {
+    slug: 'mobay-jerk-food-festival-august-2026',
+    name: 'Mobay Jerk & Food Festival',
+    category: 'food-expo',
+    startDate: '2026-08-01',
+    parish: 'St. James',
+    venue: 'Catherine Hall Entertainment Complex',
+    description:
+      'Annual jerk and food festival in Montego Bay. Sweet vendors round out the savoury jerk row well — cakes, pastries, and cold drinks move quickly. Vendor pack not yet published; DM the official page for the 2026 application.',
+    source: 'tourism-board',
+    sourceLabel: 'Visit Jamaica events calendar',
+    sourceUrl: 'https://www.visitjamaica.com/blog/post/events-happening-in-jamaica/',
+    vendorContact: 'Contact Mobay Jerk Festival official channels for vendor pack and health permit requirements',
+    vendorFee: null,
+    confirmed: false,
+    tags: ['food', 'jerk', 'mobay', 'tourist-heavy'],
+  },
+  {
+    slug: 'denbigh-agricultural-show-august-2026',
+    name: 'Denbigh Agricultural, Industrial & Food Show',
+    category: 'expo-trade',
+    startDate: '2026-08-01',
+    endDate: '2026-08-03',
+    parish: 'Clarendon',
+    venue: 'Denbigh Showground, May Pen',
+    description:
+      "Jamaica's largest agricultural show — 50 acres of indoor/outdoor exhibit space across the Independence weekend. Strong fit for value-added baked goods using local produce. Booth fees tiered by exhibitor category — apply early through JAS.",
+    source: 'other',
+    sourceLabel: 'Jamaica Agricultural Society (JAS)',
+    sourceUrl: 'https://jas.gov.jm/Exhibitors.html',
+    vendorContact: 'adminjas114@gmail.com | 876-922-0610',
+    registrationDeadline: '2026-07-22',
+    vendorFee: null,
+    confirmed: true,
+    tags: ['agriculture', 'flagship', 'three-day', 'independence-weekend'],
   },
   {
     slug: 'best-weekend-ever-august-2026',
@@ -838,6 +564,25 @@ export const events: VendorEvent[] = [
     tags: ['party-series', 'sponsor-led', 'ocho-rios', 'independence-week'],
   },
   {
+    slug: 'animecom-fest-august-2026',
+    name: 'AnimeCom Fest 2026',
+    category: 'expo-trade',
+    startDate: '2026-08-15',
+    endDate: '2026-08-16',
+    parish: 'Kingston',
+    venue: 'National Arena, Kingston',
+    description:
+      'Anime and pop-culture convention with a creative market floor. Niche but high-conversion audience for character-themed cookies, cupcakes, and gift bundles. Final booth registration phase closes June 25.',
+    source: 'other',
+    sourceLabel: 'AnimeCom Fest official site',
+    sourceUrl: 'https://www.animecomfest.com/exhibit-1',
+    vendorContact: 'registration@animecomfest.com | info@animecomfest.com | 876-233-3610',
+    registrationDeadline: '2026-06-25',
+    vendorFee: null,
+    confirmed: true,
+    tags: ['convention', 'pop-culture', 'creative-market', 'niche'],
+  },
+  {
     slug: 'amalgamation-global-gala-august-2026',
     name: 'Amalgamation: The Global Gala',
     category: 'cultural-festival',
@@ -854,6 +599,23 @@ export const events: VendorEvent[] = [
     vendorFee: null,
     confirmed: false,
     tags: ['gala', 'sponsor-led', 'kingston'],
+  },
+  {
+    slug: 'jamaica-bridal-expo-september-2026',
+    name: 'Jamaica Bridal Expo — Kingston Edition',
+    category: 'expo-trade',
+    startDate: '2026-09-13',
+    parish: 'Kingston',
+    venue: 'Kingston (venue TBC)',
+    description:
+      'Annual wedding & lifestyle expo. Wedding cakes, dessert tables, and gift packaging are headline categories — direct fit for premium baked goods and custom orders. Booth access reportedly around JA$20,000; verify via the official exhibitor form.',
+    source: 'other',
+    sourceLabel: 'Jamaica Bridal Expo',
+    sourceUrl: 'https://www.jamaicabridalexpo.com/',
+    vendorContact: 'info@jamaicabridalexpo.com | 876-376-1778 | exhibitor form: form.jotform.com/213607600371851',
+    vendorFee: 20000,
+    confirmed: true,
+    tags: ['wedding', 'expo', 'lifestyle', 'cakes'],
   },
   {
     slug: 'port-royal-pirates-festival-october-2026',
@@ -927,6 +689,41 @@ export const events: VendorEvent[] = [
     tags: ['party-series', 'holiday', 'islandwide'],
   },
   {
+    slug: 'maroon-jerk-fest-october-2026',
+    name: 'Maroon Jerk Fest 2026',
+    category: 'cultural-festival',
+    startDate: '2026-10-17',
+    parish: 'Portland',
+    venue: 'Katawud Village, Ginger House, Rio Grande Valley',
+    description:
+      'Community festival blending Maroon jerk fusion cuisine with crafts, nature, and a Farmers Market component. Smaller than the Portland Jerk Festival — better fit for artisan baked goods with cultural framing.',
+    source: 'community',
+    sourceLabel: 'Katawud Village event page',
+    sourceUrl: 'https://www.katawudvillage.com/event-details/maroon-jerk-fest-2026',
+    vendorContact: 'info@katawudvillage.com | 876-565-7900',
+    vendorFee: null,
+    confirmed: true,
+    tags: ['cultural', 'maroon', 'farmers-market', 'community'],
+  },
+  {
+    slug: 'treasure-beach-food-rum-reggae-november-2026',
+    name: 'Treasure Beach Food, Rum & Reggae Festival',
+    category: 'food-expo',
+    startDate: '2026-11-06',
+    endDate: '2026-11-08',
+    parish: 'St. Elizabeth',
+    venue: 'Treasure Beach',
+    description:
+      'Three-day south-coast festival blending food, rum, and live reggae. Boutique tourist-and-expat audience absorbs premium pricing well. Vendor pack not yet published — reach out via festival socials.',
+    source: 'tourism-board',
+    sourceLabel: 'Visit Jamaica events calendar',
+    sourceUrl: 'https://www.visitjamaica.com/blog/post/events-happening-in-jamaica/',
+    vendorContact: 'Contact festival promoters via official social channels for vendor package and deadlines',
+    vendorFee: null,
+    confirmed: false,
+    tags: ['food', 'south-coast', 'three-day', 'tourist-heavy', 'premium'],
+  },
+  {
     slug: 'welcome-to-jamrock-cruise-november-2026',
     name: 'Welcome to Jamrock Reggae Cruise',
     category: 'music-festival',
@@ -996,6 +793,25 @@ export const events: VendorEvent[] = [
     tags: ['sports', 'marathon', 'expo', 'wellness'],
   },
   {
+    slug: 'accompong-maroon-festival-january-2027',
+    name: 'Accompong Maroon Festival 2027',
+    category: 'cultural-festival',
+    startDate: '2027-01-05',
+    endDate: '2027-01-06',
+    parish: 'St. Elizabeth',
+    venue: 'Accompong Village, Cockpit Country',
+    description:
+      'Annual Maroon heritage festival celebrated every January 6 — high cultural-tourism draw. Vending requires direct community approval (Accompong representatives + Maroon Fest committee). Coordinate access well in advance.',
+    source: 'community',
+    sourceLabel: 'Maroon Fest Jamaica',
+    sourceUrl: 'https://maroonfestja.com/contact',
+    vendorContact: 'info@stateofaccompong.org | 876-534-2998 | information@kepdltd.com',
+    registrationDeadline: '2026-12-01',
+    vendorFee: null,
+    confirmed: true,
+    tags: ['heritage', 'maroon', 'cockpit-country', 'community-approved'],
+  },
+  {
     slug: 'jam-in-the-sand-january-2027',
     name: 'Jam in the Sand 13',
     category: 'music-festival',
@@ -1049,6 +865,18 @@ export const events: VendorEvent[] = [
     confirmed: false,
     tags: ['destination', 'resort', 'sponsor-led'],
   },
+];
+
+// --- exported events array ------------------------------------------------
+
+export const events: VendorEvent[] = [
+  ...oneOffEvents,
+  ...weekly(kingstonNightMarketTemplate, 2, '2026-05-05', '2026-12-29', 'kingston-night-market'),
+  ...weekly(mosaicSaturdayTemplate, 6, '2026-05-09', '2026-12-26', 'mosaic-saturday'),
+  ...monthlyByWeekday(hopeGardensLastSundayTemplate, 0, -1, '2026-05', '2027-01', 'hope-gardens-last-sunday'),
+  ...weekly(kingstonDubClubTemplate, 0, '2026-05-10', '2027-01-25', 'kingston-dub-club'),
+  // Kingston Creative Art Walk: pre-existing May 3 entry above + future first-Sundays here
+  ...monthlyByWeekday(kingstonCreativeArtWalkTemplate, 0, 1, '2026-06', '2027-01', 'kingston-creative-art-walk'),
 ];
 
 // --- helpers --------------------------------------------------------------

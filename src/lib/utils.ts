@@ -4,7 +4,7 @@ export function cn(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(' ');
 }
 
-const WHATSAPP_NUMBER = '19547936357';
+const WHATSAPP_NUMBER = '19544195017';
 
 /**
  * Default WhatsApp link (used for SSR and desktop). Uses `wa.me` because

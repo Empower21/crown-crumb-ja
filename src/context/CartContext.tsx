@@ -21,11 +21,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
 
-  // Load cart from localStorage on mount
+  // Load cart from localStorage on mount. This must run in an effect (not lazy
+  // initial state) so the server and first client render both start empty —
+  // reading localStorage during render would cause a hydration mismatch.
   useEffect(() => {
     try {
       const saved = localStorage.getItem('crown-crumb-cart');
       if (saved) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional one-time hydration-safe load
         setItems(JSON.parse(saved));
       }
     } catch {

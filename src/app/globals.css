@@ -106,6 +106,34 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* Walking-bear march cycle (alternating foot lift + body bob + waddle) */
+@keyframes ccStepL {
+  0%, 50%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-7px) rotate(-4deg); }
+}
+@keyframes ccStepR {
+  0%, 50%, 100% { transform: translateY(0) rotate(0deg); }
+  75% { transform: translateY(-7px) rotate(4deg); }
+}
+@keyframes ccBodyBob {
+  0%, 50%, 100% { transform: translateY(0); }
+  25%, 75% { transform: translateY(-3px); }
+}
+@keyframes ccWaddle {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes ccWalkAcross {
+  from { transform: translateX(-18vw); }
+  to   { transform: translateX(112vw); }
+}
+.bear-parade { position: absolute; inset-inline: 0; bottom: 1rem; z-index: 20; pointer-events: none; }
+.bear-travel { position: absolute; bottom: 0; animation: ccWalkAcross 19s linear infinite; }
+.bear-rig { animation: ccWaddle 0.7s ease-in-out infinite; animation-delay: var(--bd, 0s); transform-origin: 50% 82%; }
+.bear-step-l { animation: ccStepL 0.7s ease-in-out infinite; animation-delay: var(--bd, 0s); transform-origin: 24% 63%; }
+.bear-step-r { animation: ccStepR 0.7s ease-in-out infinite; animation-delay: var(--bd, 0s); transform-origin: 69% 63%; }
+.bear-body { animation: ccBodyBob 0.7s ease-in-out infinite; animation-delay: var(--bd, 0s); }
+
 .animate-fade-in-up {
   animation: fadeInUp 0.6s ease-out forwards;
 }
@@ -152,7 +180,12 @@ html {
   .animate-slide-in-right,
   .animate-pulse-glow,
   .animate-bounce-in,
-  .animate-float {
+  .animate-float,
+  .bear-travel,
+  .bear-rig,
+  .bear-step-l,
+  .bear-step-r,
+  .bear-body {
     animation: none;
   }
 }

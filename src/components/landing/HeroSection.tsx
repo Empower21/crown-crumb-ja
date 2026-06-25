@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useScroll, useTransform } from 'motion/react';
@@ -106,6 +106,34 @@ export function HeroSection() {
           </div>
         </div>
       </motion.div>
+
+      {/* A parade of mini mascots marching across the bottom of the hero.
+          Each bear: a layered puppet (legs lift alternately + body bob = walk cycle),
+          evenly spread via staggered travel delay, and phase-offset (--bd) so they
+          don't step in unison. CSS handles prefers-reduced-motion. */}
+      <div className="bear-parade select-none" aria-hidden>
+        {[
+          { id: 0, h: 'h-20', tx: '8vw', td: '0s', bd: '0s' },
+          { id: 1, h: 'h-20', tx: '34vw', td: '-4.75s', bd: '-0.17s' },
+          { id: 2, h: 'h-20', tx: '60vw', td: '-9.5s', bd: '-0.34s' },
+          { id: 3, h: 'h-20', tx: '85vw', td: '-14.25s', bd: '-0.5s' },
+        ].map((b) => (
+          <div
+            key={b.id}
+            className="bear-travel"
+            style={{ animationDelay: b.td, transform: `translateX(${b.tx})`, '--bd': b.bd } as CSSProperties}
+          >
+            <div
+              className={`bear-rig relative ${b.h} drop-shadow-[0_8px_10px_rgba(0,0,0,0.55)]`}
+              style={{ aspectRatio: '291 / 440' }}
+            >
+              <Image src="/bear-leg-l.png" alt="" fill className="bear-step-l object-contain" sizes="110px" />
+              <Image src="/bear-leg-r.png" alt="" fill className="bear-step-r object-contain" sizes="110px" />
+              <Image src="/bear-body.png" alt="" fill className="bear-body object-contain" sizes="110px" />
+            </div>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

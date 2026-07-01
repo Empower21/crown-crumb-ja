@@ -37,11 +37,8 @@ export function FeaturedProducts() {
         </ContainerScrollAnimation>
 
         <AnimatedSection className="text-center mt-10">
-          <Link
-            href="/products"
-            className="inline-block px-8 py-3 border-2 border-crown-lime text-crown-lime font-bold rounded-full hover:bg-crown-lime hover:text-crown-dark transition-all"
-          >
-            View All Products
+          <Link href="/products" className="cc-btn cc-btn-lime">
+            View All Products →
           </Link>
         </AnimatedSection>
       </div>

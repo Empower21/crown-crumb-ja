@@ -12,11 +12,11 @@ export function UpcomingEventsPreview() {
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-crown-lime/10 border border-crown-lime/30 text-xs font-bold uppercase tracking-widest text-crown-lime mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cc-plum border-2 border-cc-ink text-xs font-bold uppercase tracking-widest text-cc-lime mb-3">
               <Calendar size={12} />
               Vendor Calendar
             </div>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-crown-lavender mb-2">
+            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-cc-ink mb-2">
               Upcoming Events Across Jamaica
             </h2>
             <p className="text-crown-muted max-w-2xl">
@@ -26,7 +26,7 @@ export function UpcomingEventsPreview() {
           </div>
           <Link
             href="/events"
-            className="group inline-flex items-center gap-2 text-crown-lime font-semibold hover:gap-3 transition-all"
+            className="group inline-flex items-center gap-2 text-cc-lav-deep font-bold hover:gap-3 transition-all"
           >
             View all events
             <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />

@@ -14,20 +14,24 @@ export function ProductCard({ product }: { product: Product }) {
   const display = getPriceDisplay(product);
 
   return (
-    <div className="bg-crown-dark-card rounded-2xl overflow-hidden border border-crown-dark-surface hover:border-crown-lime/30 transition-all duration-300 h-full flex flex-col group">
+    <div className="bg-crown-dark-card rounded-2xl overflow-hidden border-[3px] border-cc-ink shadow-[6px_6px_0_rgba(36,20,51,0.18)] hover:shadow-[10px_10px_0_rgba(36,20,51,0.26)] hover:-translate-y-1.5 transition-all duration-200 h-full flex flex-col group">
       <Link href={`/products/${product.slug}`} className="block">
-        <div className="relative h-52 overflow-hidden bg-gradient-to-br from-white via-white to-neutral-50">
+        {/* Soft lavender-cream stage + inner ring so white-background product
+            photos (ice packs, chalkboards, packaging) stay visible instead of
+            washing out against a pure-white card. */}
+        <div className="relative h-52 overflow-hidden bg-gradient-to-br from-[#F6F2FF] via-white to-[#ECE4FA] border-b-[3px] border-cc-ink/10">
+          <div className="pointer-events-none absolute inset-2 rounded-xl ring-1 ring-inset ring-cc-ink/5" />
           <Image
             src={product.images[0]}
             alt={product.name}
             fill
-            className="object-contain p-3 transition-transform duration-500 group-hover:scale-105 [filter:contrast(1.04)_saturate(1.06)]"
+            className="object-contain p-3 transition-transform duration-500 group-hover:scale-105 [filter:contrast(1.05)_saturate(1.07)]"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           />
         </div>
       </Link>
       <div className="p-5 flex flex-col flex-1">
-        <span className="text-xs font-bold text-crown-lime uppercase tracking-wider">
+        <span className="text-xs font-bold text-cc-lav-deep uppercase tracking-wider">
           {product.category.replace(/-/g, ' ')}
         </span>
         <Link href={`/products/${product.slug}`}>
@@ -39,7 +43,7 @@ export function ProductCard({ product }: { product: Product }) {
           {product.description}
         </p>
         <div className="mt-4 flex items-center justify-between gap-2">
-          <div className="font-heading text-lg font-bold text-crown-lime leading-tight">
+          <div className="font-heading text-lg font-bold text-cc-plum leading-tight">
             {display.kind === 'buy-or-rent' ? (
               <div className="flex flex-col gap-0.5">
                 <span>
@@ -72,7 +76,7 @@ export function ProductCard({ product }: { product: Product }) {
           {product.priceTiers ? (
             <Link
               href={`/products/${product.slug}`}
-              className="flex items-center gap-2 px-4 py-2 bg-crown-lime text-crown-dark text-sm font-bold rounded-full hover:bg-crown-lime/90 transition-colors shrink-0"
+              className="flex items-center gap-2 px-4 py-2 bg-crown-lime text-cc-ink text-sm font-bold rounded-full border-2 border-cc-ink shadow-[3px_3px_0_var(--cc-ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--cc-ink)] transition-all shrink-0"
             >
               <ShoppingBag size={14} />
               Options
@@ -80,7 +84,7 @@ export function ProductCard({ product }: { product: Product }) {
           ) : (
             <button
               onClick={() => addItem(product)}
-              className="flex items-center gap-2 px-4 py-2 bg-crown-lime text-crown-dark text-sm font-bold rounded-full hover:bg-crown-lime/90 transition-colors shrink-0"
+              className="flex items-center gap-2 px-4 py-2 bg-crown-lime text-cc-ink text-sm font-bold rounded-full border-2 border-cc-ink shadow-[3px_3px_0_var(--cc-ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--cc-ink)] transition-all shrink-0"
             >
               <ShoppingBag size={14} />
               Add

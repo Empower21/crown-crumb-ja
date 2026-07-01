@@ -6,10 +6,11 @@ import { vendorKits } from '@/data/vendor-kits';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { ContainerScrollAnimation } from '@/components/ui/ContainerScrollAnimation';
 
+// Brand-aligned tier banners (white text stays readable on each)
 const tierColors = {
-  beginner: 'from-emerald-900 to-emerald-700',
-  intermediate: 'from-orange-900 to-orange-600',
-  expert: 'from-amber-900 to-amber-600',
+  beginner: 'from-[#6a5a9a] to-[#4a3a78]', // lavender-deep
+  intermediate: 'from-[#34204A] to-[#241433]', // plum
+  expert: 'from-[#c43d7a] to-[#8a2a55]', // pop-pink deep
 };
 
 const tierBadge = {
@@ -41,7 +42,7 @@ export function VendorKitsPreview() {
             {vendorKits.map((kit, i) => (
               <AnimatedSection key={kit.slug} delay={i * 120}>
               <Link href={`/vendor-kits#${kit.slug}`} className="group block h-full">
-                <div className="bg-crown-dark rounded-2xl overflow-hidden border border-crown-dark-surface hover:border-crown-lime/30 transition-all duration-300 h-full flex flex-col">
+                <div className="bg-crown-dark-card rounded-2xl overflow-hidden border-[3px] border-cc-ink shadow-[6px_6px_0_rgba(36,20,51,0.18)] group-hover:shadow-[10px_10px_0_rgba(36,20,51,0.26)] group-hover:-translate-y-1.5 transition-all duration-200 h-full flex flex-col">
                   <div className={`relative h-48 bg-gradient-to-br ${tierColors[kit.tier]} p-6 flex flex-col justify-end`}>
                     <div className="absolute inset-0 overflow-hidden">
                       <Image

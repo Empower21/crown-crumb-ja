@@ -22,7 +22,7 @@ export function CategoryShowcase() {
       <div className="max-w-7xl mx-auto">
         <AnimatedSection>
           <div className="text-center mb-12">
-            <p className="text-crown-lime font-heading text-sm font-bold uppercase tracking-widest mb-3">
+            <p className="text-cc-lav-deep font-heading text-sm font-bold uppercase tracking-widest mb-3">
               What We Offer
             </p>
             <h2 className="font-heading text-3xl sm:text-4xl font-bold text-crown-white">
@@ -42,7 +42,7 @@ export function CategoryShowcase() {
             return (
               <AnimatedSection key={cat.slug} delay={i * 100}>
                 <Link href={href} className="group block">
-                  <div className="relative h-64 rounded-2xl overflow-hidden border border-crown-dark-surface hover:border-crown-lime/50 transition-all duration-300 group-hover:glow-lime">
+                  <div className="relative h-64 rounded-2xl overflow-hidden border-[3px] border-cc-ink shadow-[6px_6px_0_rgba(36,20,51,0.18)] group-hover:shadow-[10px_10px_0_rgba(36,20,51,0.26)] group-hover:-translate-y-1.5 transition-all duration-200">
                     <Image
                       src={cat.heroImage}
                       alt={cat.name}

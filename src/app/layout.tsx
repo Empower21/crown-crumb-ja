@@ -1,22 +1,25 @@
 import type { Metadata } from 'next';
-import { Space_Grotesk, Inter } from 'next/font/google';
+import { Archivo, Archivo_Black } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
 import { Header } from '@/components/layout/Header';
+import { Marquee } from '@/components/layout/Marquee';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
 import { DeeDeeWidget } from '@/components/chat/DeeDeeWidget';
 import { CartProvider } from '@/context/CartContext';
 import { CartDrawer } from '@/components/cart/CartDrawer';
 
-const spaceGrotesk = Space_Grotesk({
-  variable: '--font-space-grotesk',
+const archivo = Archivo({
+  variable: '--font-archivo',
+  weight: ['500', '600', '700', '800'],
   subsets: ['latin'],
   display: 'swap',
 });
 
-const inter = Inter({
-  variable: '--font-inter',
+const archivoBlack = Archivo_Black({
+  variable: '--font-archivo-black',
+  weight: '400',
   subsets: ['latin'],
   display: 'swap',
 });
@@ -105,7 +108,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${inter.variable} h-full antialiased`}
+      className={`${archivo.variable} ${archivoBlack.variable} h-full antialiased`}
     >
       <head>
         <Script
@@ -123,6 +126,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-crown-dark text-crown-white">
         <CartProvider>
+          <Marquee />
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />

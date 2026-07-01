@@ -1,18 +1,57 @@
 @import "tailwindcss";
 
+/*
+  Crown Crumb JA — "Yard Motion" theme (mockup-f)
+  Light cream base, plum dark bands, lime + lavender + pop-pink accents,
+  neo-brutalist hard shadows + ink borders, Archivo Black display type.
+
+  Strategy: the semantic crown-* tokens are REMAPPED from the old dark palette
+  to the new light palette so every existing page flips cohesively in one place.
+  A parallel cc-* token layer exposes the raw brand colors for neo-brutalist
+  components (bands, buttons, cards, marquee) that need explicit control.
+*/
 :root {
+  /* Brand raw palette */
+  --cc-cream: #FBF7EE;
+  --cc-ink: #1A1020;
+  --cc-plum: #241433;
+  --cc-plum-2: #34204A;
+  --cc-lav: #C9BCEF;
+  --cc-lav-2: #B8A9E8;
+  --cc-lav-deep: #7B68B8;
+  --cc-lime: #CCFF00;
+  --cc-pink: #FF5DA2;
+  --cc-gold: #FFD700;
+  --cc-wa: #25D366;
+
+  /* Semantic crown-* tokens remapped onto the light theme.
+     Names kept for backward-compat with existing utility classes. */
   --crown-lime: #CCFF00;
   --crown-lavender: #B8A9E8;
-  --crown-dark: #0A0A0A;
-  --crown-dark-card: #1A1A1A;
-  --crown-dark-surface: #2A2A2A;
-  --crown-white: #FAFAFA;
-  --crown-muted: #A0A0A0;
-  --crown-pink: #FF6B9D;
+  --crown-dark: #FBF7EE;          /* page background  (was near-black) */
+  --crown-dark-card: #FFFFFF;     /* card surface     (was #1A1A1A)   */
+  --crown-dark-surface: #EDE7DA;  /* warm sub-surface (was #2A2A2A)   */
+  --crown-white: #1A1020;         /* primary text     (was #FAFAFA)   */
+  --crown-muted: #6B5B7B;         /* muted text       (was #A0A0A0)   */
+  --crown-pink: #FF5DA2;
   --crown-gold: #FFD700;
 }
 
 @theme inline {
+  /* cc-* raw brand colors -> bg-cc-plum, text-cc-ink, border-cc-ink, ... */
+  --color-cc-cream: var(--cc-cream);
+  --color-cc-ink: var(--cc-ink);
+  --color-cc-plum: var(--cc-plum);
+  --color-cc-plum-2: var(--cc-plum-2);
+  --color-cc-lav: var(--cc-lav);
+  --color-cc-lav-2: var(--cc-lav-2);
+  --color-cc-lav-deep: var(--cc-lav-deep);
+  --color-cc-lime: var(--cc-lime);
+  --color-cc-pink: var(--cc-pink);
+  --color-cc-gold: var(--cc-gold);
+  --color-cc-wa: var(--cc-wa);
+
+  /* semantic crown-* (remapped) */
   --color-crown-lime: var(--crown-lime);
   --color-crown-lavender: var(--crown-lavender);
   --color-crown-dark: var(--crown-dark);
@@ -22,88 +61,143 @@
   --color-crown-muted: var(--crown-muted);
   --color-crown-pink: var(--crown-pink);
   --color-crown-gold: var(--crown-gold);
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-space-grotesk);
+
+  --font-sans: var(--font-archivo);
+  --font-heading: var(--font-archivo-black);
 }
 
 body {
-  background: var(--crown-dark);
-  color: var(--crown-white);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  background: var(--cc-cream);
+  color: var(--cc-ink);
+  font-family: var(--font-archivo), system-ui, sans-serif;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading), var(--font-sans), system-ui, sans-serif;
+h1, h2, h3, h4, h5, h6, .cc-disp {
+  font-family: var(--font-archivo-black), var(--font-archivo), system-ui, sans-serif;
+  text-transform: uppercase;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--crown-dark);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--crown-dark-surface);
-  border-radius: 3px;
+/* Wabi-sabi grain overlay (whole page) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 200;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Animations */
+/* ── Neo-brutalist component utilities ─────────────────────────── */
+
+/* Buttons: pill, ink border, hard offset shadow, lift on hover */
+.cc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-family: var(--font-archivo-black), system-ui, sans-serif;
+  font-size: 14px;
+  text-transform: uppercase;
+  padding: 14px 24px;
+  border-radius: 999px;
+  border: 3px solid var(--cc-ink);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.cc-btn-lime { background: var(--cc-lime); color: var(--cc-ink); box-shadow: 4px 4px 0 var(--cc-ink); }
+.cc-btn-wa   { background: var(--cc-wa);   color: #fff;          box-shadow: 4px 4px 0 var(--cc-ink); }
+.cc-btn-plum { background: var(--cc-plum); color: var(--cc-lime);box-shadow: 4px 4px 0 var(--cc-ink); }
+.cc-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--cc-ink); }
+
+/* Card: cream surface, ink border, hard shadow */
+.cc-card {
+  background: var(--cc-cream);
+  border: 3px solid var(--cc-ink);
+  border-radius: 22px;
+  box-shadow: 6px 6px 0 rgba(36, 20, 51, 0.22);
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.cc-card:hover { transform: translateY(-6px); box-shadow: 10px 10px 0 rgba(36, 20, 51, 0.28); }
+
+/* Hand-made stamp tag */
+.cc-stamp {
+  display: inline-block;
+  font-family: var(--font-archivo-black), system-ui, sans-serif;
+  font-size: 10px;
+  transform: rotate(-4deg);
+  background: var(--cc-ink);
+  color: var(--cc-cream);
+  padding: 3px 9px;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+
+/* Kicker pill */
+.cc-kick {
+  display: inline-block;
+  background: var(--cc-plum);
+  color: var(--cc-lime);
+  font-family: var(--font-archivo-black), system-ui, sans-serif;
+  font-size: 13px;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2px solid var(--cc-ink);
+}
+
+/* ── Top marquee ───────────────────────────────────────────────── */
+.cc-marquee {
+  background: var(--cc-plum);
+  color: var(--cc-lime);
+  overflow: hidden;
+  white-space: nowrap;
+  border-bottom: 3px solid var(--cc-ink);
+}
+.cc-marquee-track {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 0;
+  font-family: var(--font-archivo-black), system-ui, sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  animation: cc-scroll 26s linear infinite;
+}
+.cc-marquee-track span { margin: 0 18px; }
+@keyframes cc-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ── Animations (preserved from prior build) ───────────────────── */
 @keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
-
 @keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
-
 @keyframes pulseGlow {
-  0%, 100% {
-    box-shadow: 0 0 20px rgba(204, 255, 0, 0.3);
-  }
-  50% {
-    box-shadow: 0 0 40px rgba(204, 255, 0, 0.6);
-  }
+  0%, 100% { box-shadow: 0 0 20px rgba(204, 255, 0, 0.3); }
+  50%      { box-shadow: 0 0 40px rgba(204, 255, 0, 0.6); }
 }
-
 @keyframes bounceIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-  50% {
-    transform: scale(1.05);
-  }
-  70% {
-    transform: scale(0.9);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
+  0%   { opacity: 0; transform: scale(0.3); }
+  50%  { transform: scale(1.05); }
+  70%  { transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
 }
-
 @keyframes float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 /* Walking-bear march cycle (alternating foot lift + body bob + waddle) */
@@ -134,46 +228,39 @@ h1, h2, h3, h4, h5, h6 {
 .bear-step-r { animation: ccStepR 0.7s ease-in-out infinite; animation-delay: var(--bd, 0s); transform-origin: 69% 63%; }
 .bear-body { animation: ccBodyBob 0.7s ease-in-out infinite; animation-delay: var(--bd, 0s); }
 
-.animate-fade-in-up {
-  animation: fadeInUp 0.6s ease-out forwards;
+/* Hero center bear — gentle dance (bob + sway) */
+@keyframes ccDance {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-10px) rotate(2deg); }
 }
+.cc-dance { animation: ccDance 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
 
-.animate-slide-in-right {
-  animation: slideInRight 0.6s ease-out forwards;
+/* Slow rotation for the arched wordmark ring */
+@keyframes ccRingSpin {
+  to { transform: rotate(360deg); }
 }
+.cc-ring-spin { animation: ccRingSpin 40s linear infinite; transform-origin: 50% 50%; }
 
-.animate-pulse-glow {
-  animation: pulseGlow 2s ease-in-out infinite;
-}
+.animate-fade-in-up   { animation: fadeInUp 0.6s ease-out forwards; }
+.animate-slide-in-right { animation: slideInRight 0.6s ease-out forwards; }
+.animate-pulse-glow   { animation: pulseGlow 2s ease-in-out infinite; }
+.animate-bounce-in    { animation: bounceIn 0.6s ease-out forwards; }
+.animate-float        { animation: float 3s ease-in-out infinite; }
 
-.animate-bounce-in {
-  animation: bounceIn 0.6s ease-out forwards;
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-/* Glow effect for lime accents */
+/* Glow effect for lime accents (kept; subtle on light bg) */
 .glow-lime {
-  box-shadow: 0 0 20px rgba(204, 255, 0, 0.3),
-              0 0 60px rgba(204, 255, 0, 0.1);
+  box-shadow: 0 0 20px rgba(204, 255, 0, 0.3), 0 0 60px rgba(204, 255, 0, 0.1);
 }
+.text-glow-lime { text-shadow: 0 2px 0 rgba(123, 104, 184, 0.25); }
 
-.text-glow-lime {
-  text-shadow: 0 0 20px rgba(204, 255, 0, 0.5);
-}
+html { scroll-behavior: smooth; }
 
-/* Smooth scroll */
-html {
-  scroll-behavior: smooth;
-}
+::selection { background: rgba(204, 255, 0, 0.45); color: var(--cc-ink); }
 
-/* Selection color */
-::selection {
-  background: rgba(204, 255, 0, 0.3);
-  color: var(--crown-white);
-}
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--cc-cream); }
+::-webkit-scrollbar-thumb { background: var(--cc-lav-deep); border-radius: 4px; }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in-up,
@@ -181,6 +268,9 @@ html {
   .animate-pulse-glow,
   .animate-bounce-in,
   .animate-float,
+  .cc-dance,
+  .cc-ring-spin,
+  .cc-marquee-track,
   .bear-travel,
   .bear-rig,
   .bear-step-l,
@@ -189,3 +279,5 @@ html {
     animation: none;
   }
 }
+
+:focus-visible { outline: 3px solid var(--cc-ink); outline-offset: 3px; }

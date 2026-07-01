@@ -11,18 +11,18 @@ import { AnimatedSection } from '@/components/ui/AnimatedSection';
 
 const tierStyles = {
   beginner: {
-    gradient: 'from-emerald-900 to-emerald-700',
-    dot: 'bg-emerald-400',
+    gradient: 'from-[#6a5a9a] to-[#4a3a78]', // lavender-deep
+    dot: 'bg-cc-lav-2',
     badge: 'Beginner Package',
   },
   intermediate: {
-    gradient: 'from-orange-900 to-orange-600',
-    dot: 'bg-orange-400',
+    gradient: 'from-[#34204A] to-[#241433]', // plum
+    dot: 'bg-cc-lime',
     badge: 'Intermediate Package',
   },
   expert: {
-    gradient: 'from-amber-900 to-amber-600',
-    dot: 'bg-amber-400',
+    gradient: 'from-[#c43d7a] to-[#8a2a55]', // pop-pink deep
+    dot: 'bg-cc-pink',
     badge: 'Expert Package',
   },
 };

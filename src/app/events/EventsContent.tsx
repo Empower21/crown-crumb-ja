@@ -68,11 +68,11 @@ export function EventsContent() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-crown-lime/10 border border-crown-lime/30 text-xs font-bold uppercase tracking-widest text-crown-lime mb-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cc-plum border-2 border-cc-ink text-xs font-bold uppercase tracking-widest text-cc-lime mb-4">
                 <Calendar size={12} />
                 Pop-Up Vendor Calendar
               </div>
-              <h1 className="font-heading text-4xl sm:text-5xl font-bold text-crown-lavender mb-4">
+              <h1 className="font-heading text-4xl sm:text-5xl font-bold text-cc-ink mb-4">
                 Upcoming Events Across Jamaica
               </h1>
               <p className="text-crown-muted text-lg leading-relaxed">
@@ -160,7 +160,7 @@ export function EventsContent() {
               No events match those filters yet. Know of one?{' '}
               <button
                 onClick={() => setShowAddForm(true)}
-                className="text-crown-lime underline hover:no-underline"
+                className="text-cc-lav-deep font-semibold underline hover:no-underline"
               >
                 Add it to the calendar
               </button>
@@ -177,7 +177,7 @@ export function EventsContent() {
           <div className="space-y-10">
             {Array.from(byMonth.entries()).map(([month, list]) => (
               <div key={month}>
-                <h2 className="font-heading text-2xl font-bold text-crown-lavender mb-4">
+                <h2 className="font-heading text-2xl font-bold text-cc-ink mb-4">
                   {formatMonth(month)}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -201,7 +201,7 @@ export function EventsContent() {
             one via{' '}
             <button
               onClick={() => setShowAddForm(true)}
-              className="text-crown-lime underline hover:no-underline"
+              className="text-cc-lav-deep font-semibold underline hover:no-underline"
             >
               Add an Event
             </button>{' '}

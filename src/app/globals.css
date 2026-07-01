@@ -111,6 +111,7 @@ body::after {
 .cc-btn-lime { background: var(--cc-lime); color: var(--cc-ink); box-shadow: 4px 4px 0 var(--cc-ink); }
 .cc-btn-wa   { background: var(--cc-wa);   color: #fff;          box-shadow: 4px 4px 0 var(--cc-ink); }
 .cc-btn-plum { background: var(--cc-plum); color: var(--cc-lime);box-shadow: 4px 4px 0 var(--cc-ink); }
+.cc-btn-cream{ background: var(--cc-cream); color: var(--cc-ink); box-shadow: 4px 4px 0 var(--cc-ink); }
 .cc-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--cc-ink); }
 
 /* Card: cream surface, ink border, hard shadow */
@@ -241,6 +242,26 @@ body::after {
 }
 .cc-ring-spin { animation: ccRingSpin 40s linear infinite; transform-origin: 50% 50%; }
 
+/* Home hero (matches Crown Crumb Home.dc.html): raining cookies, swaying
+   flower row, floating bear portal. */
+@keyframes ccRainHero {
+  0%   { transform: translateY(-80px) rotate(0deg);   opacity: 0; }
+  8%   { opacity: .95; }
+  92%  { opacity: .95; }
+  100% { transform: translateY(900px) rotate(360deg); opacity: 0; }
+}
+@keyframes ccSway {
+  0%, 100% { transform: rotate(-7deg); }
+  50%      { transform: rotate(7deg); }
+}
+@keyframes ccFloat {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50%      { transform: translateY(-14px) rotate(6deg); }
+}
+.cc-rain-hero { animation: ccRainHero linear infinite; }
+.cc-sway      { transform-origin: bottom center; animation: ccSway ease-in-out infinite; }
+.cc-float     { animation: ccFloat 5s ease-in-out infinite; }
+
 .animate-fade-in-up   { animation: fadeInUp 0.6s ease-out forwards; }
 .animate-slide-in-right { animation: slideInRight 0.6s ease-out forwards; }
 .animate-pulse-glow   { animation: pulseGlow 2s ease-in-out infinite; }
@@ -270,6 +291,9 @@ html { scroll-behavior: smooth; }
   .animate-float,
   .cc-dance,
   .cc-ring-spin,
+  .cc-rain-hero,
+  .cc-sway,
+  .cc-float,
   .cc-marquee-track,
   .bear-travel,
   .bear-rig,

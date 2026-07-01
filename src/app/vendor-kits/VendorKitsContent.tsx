@@ -1,29 +1,40 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
-import { ShoppingBag, Check } from 'lucide-react';
 import { vendorKits } from '@/data/vendor-kits';
 import { products } from '@/data/products';
 import { useCart } from '@/context/CartContext';
-import { formatPrice } from '@/lib/utils';
-import { AnimatedSection } from '@/components/ui/AnimatedSection';
+import { formatPrice, whatsappLink } from '@/lib/utils';
 
-const tierStyles = {
+type TierStyle = {
+  label: string;
+  shadow: string;
+  dot: string;
+  btn: string;
+  popular: boolean;
+};
+
+const tierStyles: Record<'beginner' | 'intermediate' | 'expert', TierStyle> = {
   beginner: {
-    gradient: 'from-[#6a5a9a] to-[#4a3a78]', // lavender-deep
-    dot: 'bg-cc-lav-2',
-    badge: 'Beginner Package',
+    label: 'Beginner Package',
+    shadow: '#C9BCEF', // lavender
+    dot: '#7B68B8', // lav-deep
+    btn: 'cc-btn-lime',
+    popular: false,
   },
   intermediate: {
-    gradient: 'from-[#34204A] to-[#241433]', // plum
-    dot: 'bg-cc-lime',
-    badge: 'Intermediate Package',
+    label: 'Intermediate Package',
+    shadow: '#CCFF00', // lime
+    dot: '#25D366', // wa green
+    btn: 'cc-btn-wa',
+    popular: true,
   },
   expert: {
-    gradient: 'from-[#c43d7a] to-[#8a2a55]', // pop-pink deep
-    dot: 'bg-cc-pink',
-    badge: 'Expert Package',
+    label: 'Expert Package',
+    shadow: '#FF5DA2', // pink
+    dot: '#FF5DA2', // pink
+    btn: 'cc-btn-lime',
+    popular: false,
   },
 };
 
@@ -31,147 +42,164 @@ export function VendorKitsContent() {
   const { addItem } = useCart();
 
   return (
-    <section className="py-12 px-4">
-      <div className="max-w-5xl mx-auto">
-        <div className="mb-12 text-center">
-          <p className="text-crown-lime font-heading text-sm font-bold uppercase tracking-widest mb-3">
-            Curated Bundles
-          </p>
-          <h1 className="font-heading text-3xl sm:text-5xl font-bold text-crown-white mb-4">
-            Vendor Kit Collections
-          </h1>
-          <p className="text-crown-muted max-w-2xl mx-auto">
-            Three tiers built for every stage of the vendor journey &mdash; from first market to full
-            festival anchor. Each name is rooted in authentic Jamaican culture. All prices in{' '}
-            <span className="text-crown-lime font-bold">JMD</span>.
-          </p>
-        </div>
+    <div className="bg-cc-cream text-cc-ink">
+      {/* Dark plum hero */}
+      <section className="bg-cc-plum border-b-4 border-cc-ink px-6 py-14 text-center text-cc-cream">
+        <span className="cc-kick inline-block -rotate-2 rounded-full border-2 border-cc-ink bg-cc-lime px-4 py-2 text-xs uppercase text-cc-ink">
+          🎁 Curated bundles
+        </span>
+        <h1 className="font-heading mt-5 mb-3 text-[clamp(40px,7vw,76px)] uppercase leading-[0.9] tracking-[-0.03em] text-cc-lime">
+          Pick yuh kit
+        </h1>
+        <p className="mx-auto max-w-[580px] text-[17px] font-semibold text-cc-lav">
+          Three bundles built for every stage of the vendor journey &mdash; from
+          your first market day to a full festival anchor. Every kit saves you
+          10% versus buying &agrave; la carte.
+        </p>
+      </section>
 
-        <div className="space-y-10">
-          {vendorKits.map((kit, i) => {
+      {/* Three kits */}
+      <section className="px-6 pt-14 pb-6">
+        <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+          {vendorKits.map((kit) => {
             const style = tierStyles[kit.tier];
             const kitProducts = kit.includedProductSlugs
               .map((slug) => products.find((p) => p.slug === slug))
-              .filter(Boolean);
+              .filter((p): p is NonNullable<typeof p> => Boolean(p));
+            const savings =
+              kit.comparePrice && kit.price && kit.comparePrice > kit.price
+                ? kit.comparePrice - kit.price
+                : null;
 
             return (
-              <AnimatedSection key={kit.slug} delay={i * 150}>
-                <div
-                  id={kit.slug}
-                  className="bg-crown-dark-card rounded-3xl overflow-hidden border border-crown-dark-surface scroll-mt-24"
-                >
-                  {/* Kit Header */}
-                  <div className={`relative bg-gradient-to-br ${style.gradient} p-8 sm:p-10`}>
-                    <div className="absolute inset-0 overflow-hidden">
-                      <Image
-                        src={kit.image}
-                        alt={kit.name}
-                        fill
-                        className="object-cover opacity-20"
-                        sizes="100vw"
-                      />
-                    </div>
-                    <div className="relative z-10">
-                      <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-white/50 bg-white/10 border border-white/15 px-3 py-1 rounded-full mb-4">
-                        {style.badge}
-                      </span>
-                      <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white leading-tight">
-                        {kit.name}
-                      </h2>
-                      <p className="text-sm text-white/60 mt-1 italic">{kit.jamaicaMeaning}</p>
-                      <p className="text-white/70 mt-3 max-w-lg italic">
-                        &ldquo;{kit.tagline}&rdquo;
-                      </p>
-                    </div>
-                  </div>
+              <div
+                key={kit.slug}
+                id={kit.slug}
+                className="relative flex scroll-mt-24 flex-col rounded-[26px] border-[3px] border-cc-ink bg-cc-cream p-7"
+                style={{ boxShadow: `8px 8px 0 ${style.shadow}` }}
+              >
+                {style.popular && (
+                  <span className="font-heading absolute -top-3.5 right-6 rotate-[4deg] rounded-full border-2 border-cc-ink bg-cc-pink px-3 py-1.5 text-[11px] uppercase text-white">
+                    Most Popular
+                  </span>
+                )}
 
-                  {/* Kit Body */}
-                  <div className="p-8 sm:p-10">
-                    <p className="text-sm text-crown-muted leading-relaxed mb-6">
-                      {kit.description}
-                    </p>
+                <span className="font-heading text-xs uppercase text-cc-pink">
+                  {style.label}
+                </span>
+                <h3 className="font-heading mt-1.5 mb-1 text-[28px] uppercase leading-[0.95]">
+                  {kit.name}
+                </h3>
+                <span className="text-xs font-bold text-cc-lav-deep">
+                  {kit.jamaicaMeaning}
+                </span>
 
-                    <h3 className="text-xs font-bold uppercase tracking-widest text-crown-muted mb-4">
-                      What&apos;s Included ({kitProducts.length} products)
-                    </h3>
+                <p className="mt-3 mb-1.5 text-sm font-semibold italic leading-snug text-cc-plum">
+                  &ldquo;{kit.tagline}&rdquo;
+                </p>
+                <p className="mb-4 text-[13.5px] font-semibold leading-relaxed text-[#5a4a6a]">
+                  {kit.description}
+                </p>
 
-                    <div className="space-y-3 mb-8">
-                      {kitProducts.map((product) =>
-                        product ? (
-                          <div
-                            key={product.slug}
-                            className="flex items-center gap-3 p-3 bg-crown-dark-surface rounded-xl"
-                          >
-                            <div className="relative w-12 h-12 rounded-lg overflow-hidden shrink-0">
-                              <Image
-                                src={product.images[0]}
-                                alt={product.name}
-                                fill
-                                className="object-cover"
-                                sizes="48px"
-                              />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <Link
-                                href={`/products/${product.slug}`}
-                                className="text-sm font-bold text-crown-white hover:text-crown-lime transition-colors"
-                              >
-                                {product.name}
-                              </Link>
-                              <p className="text-xs text-crown-muted truncate">
-                                {product.description}
-                              </p>
-                            </div>
-                            <span className={`w-5 h-5 rounded-full ${style.dot} flex items-center justify-center shrink-0`}>
-                              <Check size={12} className="text-white" />
-                            </span>
-                          </div>
-                        ) : null
-                      )}
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row items-center gap-4">
-                      <div className="text-center sm:text-left">
-                        <div className="flex items-baseline gap-2 flex-wrap justify-center sm:justify-start">
-                          <span className="font-heading text-2xl font-bold text-crown-lime">
-                            {formatPrice(kit.price)}
-                          </span>
-                          {kit.comparePrice && kit.price && kit.comparePrice > kit.price && (
-                            <>
-                              <span className="text-sm line-through text-crown-muted">
-                                {formatPrice(kit.comparePrice)}
-                              </span>
-                              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-crown-lime/15 border border-crown-lime/40 text-crown-lime font-bold">
-                                Save {Math.round((1 - kit.price / kit.comparePrice) * 100)}%
-                              </span>
-                            </>
-                          )}
-                        </div>
-                        <p className="text-xs text-crown-muted mt-1">
-                          {kit.comparePrice && kit.price && kit.comparePrice > kit.price
-                            ? `Bundle price • You save ${formatPrice(kit.comparePrice - kit.price)} vs. buying individually`
-                            : 'Bundle price • Save vs. individual'}
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => {
-                          kitProducts.forEach((product) => {
-                            if (product) addItem(product);
-                          });
-                        }}
-                        className="flex items-center gap-2 px-6 py-3 bg-crown-lime text-crown-dark font-bold rounded-full hover:bg-crown-lime/90 transition-colors sm:ml-auto"
-                      >
-                        <ShoppingBag size={18} />
-                        Add Entire Kit to Cart
-                      </button>
-                    </div>
-                  </div>
+                {/* Dashed divider + count */}
+                <div className="flex items-baseline gap-2 border-t-2 border-dashed border-cc-lav pt-4">
+                  <span className="font-heading text-[28px]">
+                    {kitProducts.length} products
+                  </span>
+                  <span className="font-heading text-[13px] text-cc-wa">
+                    &middot; Save 10%
+                  </span>
                 </div>
-              </AnimatedSection>
+
+                {/* Price */}
+                <div className="mt-3 flex flex-wrap items-baseline gap-2">
+                  <span className="font-heading text-2xl text-cc-plum">
+                    {formatPrice(kit.price)}
+                  </span>
+                  {savings !== null && kit.comparePrice && (
+                    <span className="text-sm font-semibold text-[#5a4a6a] line-through">
+                      {formatPrice(kit.comparePrice)}
+                    </span>
+                  )}
+                </div>
+                {savings !== null && (
+                  <p className="mt-1 text-xs font-semibold text-[#5a4a6a]">
+                    You save {formatPrice(savings)} vs. buying individually
+                  </p>
+                )}
+
+                {/* What's inside */}
+                <h5 className="font-heading mt-5 mb-2.5 text-[11px] uppercase text-cc-lav-deep">
+                  What&apos;s inside
+                </h5>
+                <ul className="mb-6 grid flex-1 list-none gap-2.5">
+                  {kitProducts.map((product) => (
+                    <li
+                      key={product.slug}
+                      className="flex gap-2.5 text-[13.5px] font-semibold leading-snug text-[#3a2e4a]"
+                    >
+                      <span className="flex-none" style={{ color: style.dot }}>
+                        &#9670;
+                      </span>
+                      <Link
+                        href={`/products/${product.slug}`}
+                        className="hover:text-cc-plum hover:underline"
+                      >
+                        {product.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* CTAs — real add-to-cart + WhatsApp */}
+                <div className="mt-auto flex flex-col gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      kitProducts.forEach((product) => addItem(product));
+                    }}
+                    className={`cc-btn ${style.btn} w-full justify-center`}
+                  >
+                    🛍️ Add kit to cart
+                  </button>
+                  <a
+                    href={whatsappLink(`I'm interested in the ${kit.name} kit`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-heading inline-flex w-full items-center justify-center gap-2 text-[12px] uppercase text-cc-plum hover:underline"
+                  >
+                    💬 Order this kit on WhatsApp
+                  </a>
+                </div>
+              </div>
             );
           })}
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* Custom kit band */}
+      <section className="px-6 pt-8 pb-[70px]">
+        <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-7 rounded-[26px] border-[3px] border-cc-ink bg-cc-lav p-10 shadow-[8px_8px_0_#1A1020] md:grid-cols-[1fr_auto]">
+          <div>
+            <h2 className="font-heading text-[clamp(26px,3.6vw,40px)] uppercase leading-[0.95] tracking-[-0.02em]">
+              Want a kit built around your booth?
+            </h2>
+            <p className="mt-3 max-w-[560px] text-base font-bold text-cc-plum">
+              Mix and match any products into a custom bundle. Tell DeeDee your
+              budget and what you sell &mdash; we&apos;ll price it with your 10%
+              kit discount.
+            </p>
+          </div>
+          <a
+            href={whatsappLink('Build me a custom vendor kit')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cc-btn cc-btn-wa whitespace-nowrap justify-center"
+          >
+            💬 Build a custom kit
+          </a>
+        </div>
+      </section>
+    </div>
   );
 }

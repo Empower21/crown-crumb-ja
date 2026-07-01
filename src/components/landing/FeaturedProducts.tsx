@@ -1,46 +1,31 @@
-'use client';
-
 import { products } from '@/data/products';
-import { AnimatedSection } from '@/components/ui/AnimatedSection';
-import { ContainerScrollAnimation } from '@/components/ui/ContainerScrollAnimation';
 import { ProductCard } from '@/components/products/ProductCard';
-import Link from 'next/link';
 
 const featured = products.slice(0, 6);
 
 export function FeaturedProducts() {
   return (
-    <section className="py-20 px-4 bg-crown-dark-card">
-      <div className="max-w-7xl mx-auto">
-        <AnimatedSection>
-          <div className="text-center mb-12">
-            <p className="text-crown-lavender font-heading text-sm font-bold uppercase tracking-widest mb-3">
+    <section className="pt-2 pb-16 px-6">
+      <div className="max-w-[1180px] mx-auto">
+        <div className="flex items-end justify-between flex-wrap gap-3 mb-9">
+          <div>
+            <span className="font-heading text-xs uppercase tracking-[0.05em] text-cc-lav-deep">
               Top Picks
-            </p>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-crown-white">
+            </span>
+            <h2 className="font-heading uppercase text-[clamp(34px,5vw,50px)] leading-[0.92] tracking-[-0.02em] mt-1.5">
               Popular Products
             </h2>
-            <p className="text-crown-muted mt-2 text-sm">
-              All prices in <span className="text-crown-lime font-bold">JMD (J$)</span>
-            </p>
           </div>
-        </AnimatedSection>
+          <span className="font-bold text-sm text-[#5a4a6a]">
+            All prices in JMD (J$)
+          </span>
+        </div>
 
-        <ContainerScrollAnimation>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featured.map((product, i) => (
-              <AnimatedSection key={product.slug} delay={i * 100}>
-                <ProductCard product={product} />
-              </AnimatedSection>
-            ))}
-          </div>
-        </ContainerScrollAnimation>
-
-        <AnimatedSection className="text-center mt-10">
-          <Link href="/products" className="cc-btn cc-btn-lime">
-            View All Products →
-          </Link>
-        </AnimatedSection>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {featured.map((product) => (
+            <ProductCard key={product.slug} product={product} />
+          ))}
+        </div>
       </div>
     </section>
   );

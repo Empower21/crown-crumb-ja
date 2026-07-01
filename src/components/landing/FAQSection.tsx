@@ -1,53 +1,65 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
 import { faqItems } from '@/data/faq';
-import { AnimatedSection } from '@/components/ui/AnimatedSection';
-import { cn } from '@/lib/utils';
+
+// The finalized home design surfaces these five questions (in this order).
+const HOME_FAQ_QUESTIONS = [
+  'What currency are your prices in?',
+  'Do you deliver islandwide?',
+  'How is delivery cost calculated?',
+  'What payment methods do you accept?',
+  'Can I get a custom quote for my business?',
+];
+
+const homeFaqs = HOME_FAQ_QUESTIONS.map((q) =>
+  faqItems.find((f) => f.question === q)
+).filter((f): f is (typeof faqItems)[number] => Boolean(f));
 
 export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="py-20 px-4 bg-crown-dark-card">
-      <div className="max-w-3xl mx-auto">
-        <AnimatedSection>
-          <div className="text-center mb-12">
-            <p className="text-crown-lavender font-heading text-sm font-bold uppercase tracking-widest mb-3">
-              Common Questions
-            </p>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-crown-white">
-              Frequently Asked Questions
-            </h2>
-          </div>
-        </AnimatedSection>
+    <section className="py-[70px] px-6">
+      <div className="max-w-[820px] mx-auto">
+        <div className="text-center mb-9">
+          <span className="font-heading text-xs uppercase tracking-[0.05em] text-cc-lav-deep">
+            Common Questions
+          </span>
+          <h2 className="font-heading uppercase text-[clamp(30px,4.4vw,44px)] leading-[0.95] tracking-[-0.02em] mt-1.5">
+            Frequently asked questions
+          </h2>
+        </div>
 
-        <div className="space-y-3">
-          {faqItems.map((item, i) => (
-            <AnimatedSection key={i} delay={i * 50}>
-              <div className="bg-crown-dark rounded-xl border border-crown-dark-surface overflow-hidden">
+        <div className="flex flex-col gap-3">
+          {homeFaqs.map((item, i) => {
+            const open = openIndex === i;
+            return (
+              <div
+                key={item.question}
+                className="bg-cc-cream border-[3px] border-cc-ink rounded-[16px] shadow-[4px_4px_0_rgba(36,20,51,0.16)] overflow-hidden"
+              >
                 <button
-                  onClick={() => setOpenIndex(openIndex === i ? null : i)}
-                  className="w-full flex items-center justify-between px-6 py-4 text-left"
+                  onClick={() => setOpenIndex(open ? null : i)}
+                  aria-expanded={open}
+                  className="w-full text-left px-5 py-[18px] flex items-center justify-between gap-3.5 font-heading text-base uppercase text-cc-ink"
                 >
-                  <span className="text-sm font-bold text-crown-white pr-4">{item.question}</span>
-                  <ChevronDown
-                    size={18}
-                    className={cn(
-                      'text-crown-lime shrink-0 transition-transform duration-200',
-                      openIndex === i && 'rotate-180'
-                    )}
-                  />
+                  <span>{item.question}</span>
+                  <span
+                    className="shrink-0 w-7 h-7 rounded-full border-2 border-cc-ink flex items-center justify-center text-base"
+                    style={{ background: open ? '#CCFF00' : '#FBF7EE' }}
+                  >
+                    {open ? '–' : '+'}
+                  </span>
                 </button>
-                {openIndex === i && (
-                  <div className="px-6 pb-4">
-                    <p className="text-sm text-crown-muted leading-relaxed">{item.answer}</p>
-                  </div>
+                {open && (
+                  <p className="px-5 pb-5 text-[15px] font-semibold leading-relaxed text-[#5a4a6a]">
+                    {item.answer}
+                  </p>
                 )}
               </div>
-            </AnimatedSection>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

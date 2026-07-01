@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, FormEvent } from 'react';
-import { Send, CheckCircle } from 'lucide-react';
 import { whatsappLink, openWhatsApp } from '@/lib/utils';
 
 const FOLLOWUP_MSG = 'Hi Crown Crumb! I just submitted a contact form and wanted to follow up.';
@@ -18,9 +17,14 @@ const PRODUCT_INTERESTS = [
   'Other',
 ];
 
+const LABEL = 'flex flex-col gap-1.5 font-heading text-[11px] uppercase text-cc-lav-deep';
+const FIELD =
+  'text-[15px] font-semibold text-cc-ink px-3.5 py-3 border-[3px] border-cc-ink rounded-[12px] bg-white placeholder:text-[#9a8faa] focus:outline-none focus:shadow-[3px_3px_0_#C9BCEF]';
+
 export function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
+  const [name, setName] = useState('');
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -45,23 +49,28 @@ export function ContactForm() {
 
   if (submitted) {
     return (
-      <div className="bg-crown-dark-card rounded-2xl p-10 border border-crown-dark-surface text-center">
-        <CheckCircle size={48} className="text-crown-lime mx-auto mb-4" />
-        <h3 className="font-heading text-2xl font-bold text-crown-white mb-2">
-          Message Sent!
-        </h3>
-        <p className="text-crown-muted mb-6">
-          Thank you for reaching out. We&apos;ll get back to you within 24 hours.
-        </p>
-        <a
-          href={whatsappLink(FOLLOWUP_MSG)}
-          onClick={openWhatsApp(FOLLOWUP_MSG)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-block px-6 py-3 bg-[#25D366] text-white font-bold rounded-full hover:bg-[#22c35e] transition-colors"
-        >
-          Follow Up on WhatsApp
-        </a>
+      <div className="rounded-[26px] border-[3px] border-cc-ink bg-cc-cream p-8 shadow-[8px_8px_0_#C9BCEF]">
+        <div className="px-2.5 py-[30px] text-center">
+          <div className="mx-auto mb-[18px] flex h-[84px] w-[84px] items-center justify-center rounded-full border-[3px] border-cc-ink bg-cc-lime text-[42px]">
+            🎉
+          </div>
+          <h3 className="font-heading text-2xl uppercase leading-none text-cc-ink">
+            Likkle bit a patience!
+          </h3>
+          <p className="mx-auto mt-3 mb-[22px] max-w-[360px] text-[15px] font-semibold leading-relaxed text-[#5a4a6a]">
+            Thanks {name || 'friend'} — your message reached us. We usually reply within a day.
+            Want it faster? Tap below to continue on WhatsApp.
+          </p>
+          <a
+            href={whatsappLink(FOLLOWUP_MSG)}
+            onClick={openWhatsApp(FOLLOWUP_MSG)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cc-btn cc-btn-wa"
+          >
+            💬 Continue on WhatsApp
+          </a>
+        </div>
       </div>
     );
   }
@@ -69,105 +78,94 @@ export function ContactForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-crown-dark-card rounded-2xl p-6 sm:p-8 border border-crown-dark-surface space-y-5"
+      className="rounded-[26px] border-[3px] border-cc-ink bg-cc-cream p-8 shadow-[8px_8px_0_#C9BCEF]"
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <div>
-          <label htmlFor="name" className="block text-sm font-medium text-crown-white mb-1.5">
-            Name *
-          </label>
+      <h2 className="mb-[18px] font-heading text-xl uppercase text-cc-ink">Send a message</h2>
+
+      <div className="flex flex-col gap-4">
+        <label htmlFor="name" className={LABEL}>
+          Your name
           <input
-            type="text"
             id="name"
             name="name"
             required
-            className="w-full px-4 py-2.5 bg-crown-dark-surface text-crown-white rounded-lg border border-crown-dark-surface focus:border-crown-lime focus:outline-none text-sm placeholder:text-crown-muted"
-            placeholder="Your name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. Shanice Brown"
+            className={FIELD}
           />
-        </div>
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium text-crown-white mb-1.5">
-            Email *
-          </label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            required
-            className="w-full px-4 py-2.5 bg-crown-dark-surface text-crown-white rounded-lg border border-crown-dark-surface focus:border-crown-lime focus:outline-none text-sm placeholder:text-crown-muted"
-            placeholder="you@email.com"
-          />
-        </div>
-      </div>
+        </label>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <div>
-          <label htmlFor="phone" className="block text-sm font-medium text-crown-white mb-1.5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label htmlFor="email" className={LABEL}>
+            Email
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              placeholder="you@email.com"
+              className={FIELD}
+            />
+          </label>
+          <label htmlFor="parish" className={LABEL}>
+            Parish
+            <input id="parish" name="parish" placeholder="e.g. St. Andrew" className={FIELD} />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label htmlFor="phone" className={LABEL}>
             Phone
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              placeholder="+1 876 XXX XXXX"
+              className={FIELD}
+            />
           </label>
-          <input
-            type="tel"
-            id="phone"
-            name="phone"
-            className="w-full px-4 py-2.5 bg-crown-dark-surface text-crown-white rounded-lg border border-crown-dark-surface focus:border-crown-lime focus:outline-none text-sm placeholder:text-crown-muted"
-            placeholder="+1 876 XXX XXXX"
-          />
-        </div>
-        <div>
-          <label htmlFor="business" className="block text-sm font-medium text-crown-white mb-1.5">
-            Business Name
+          <label htmlFor="business" className={LABEL}>
+            Business name
+            <input
+              id="business"
+              name="business"
+              placeholder="Your bakery or business"
+              className={FIELD}
+            />
           </label>
-          <input
-            type="text"
-            id="business"
-            name="business"
-            className="w-full px-4 py-2.5 bg-crown-dark-surface text-crown-white rounded-lg border border-crown-dark-surface focus:border-crown-lime focus:outline-none text-sm placeholder:text-crown-muted"
-            placeholder="Your bakery or business"
-          />
         </div>
-      </div>
 
-      <div>
-        <label htmlFor="interest" className="block text-sm font-medium text-crown-white mb-1.5">
-          Product Interest *
-        </label>
-        <select
-          id="interest"
-          name="interest"
-          required
-          className="w-full px-4 py-2.5 bg-crown-dark-surface text-crown-white rounded-lg border border-crown-dark-surface focus:border-crown-lime focus:outline-none text-sm"
-        >
-          <option value="">Select a category</option>
-          {PRODUCT_INTERESTS.map((pi) => (
-            <option key={pi} value={pi}>
-              {pi}
+        <label htmlFor="interest" className={LABEL}>
+          What are you after?
+          <select id="interest" name="interest" required className={FIELD} defaultValue="">
+            <option value="" disabled>
+              Select a category
             </option>
-          ))}
-        </select>
-      </div>
-
-      <div>
-        <label htmlFor="message" className="block text-sm font-medium text-crown-white mb-1.5">
-          Message *
+            {PRODUCT_INTERESTS.map((pi) => (
+              <option key={pi} value={pi}>
+                {pi}
+              </option>
+            ))}
+          </select>
         </label>
-        <textarea
-          id="message"
-          name="message"
-          required
-          rows={4}
-          className="w-full px-4 py-2.5 bg-crown-dark-surface text-crown-white rounded-lg border border-crown-dark-surface focus:border-crown-lime focus:outline-none text-sm placeholder:text-crown-muted resize-none"
-          placeholder="Tell us about your needs — quantities, event details, timeline, etc."
-        />
-      </div>
 
-      <button
-        type="submit"
-        disabled={sending}
-        className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-crown-lime text-crown-dark font-bold rounded-full hover:bg-crown-lime/90 transition-all disabled:opacity-50"
-      >
-        <Send size={16} />
-        {sending ? 'Sending...' : 'Send Message'}
-      </button>
+        <label htmlFor="message" className={LABEL}>
+          How can we help?
+          <textarea
+            id="message"
+            name="message"
+            required
+            rows={4}
+            placeholder="Tell us what you sell and what you need…"
+            className={`${FIELD} resize-y`}
+          />
+        </label>
+
+        <button type="submit" disabled={sending} className="cc-btn cc-btn-lime disabled:opacity-50">
+          {sending ? 'Sending…' : 'Send message →'}
+        </button>
+      </div>
     </form>
   );
 }

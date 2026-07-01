@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Menu, X, ShoppingBag, ChevronDown } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { CurrencySelector } from '@/components/layout/CurrencySelector';
+import { whatsappLink } from '@/lib/utils';
 
 type NavItem = {
   href: string;
@@ -84,8 +85,8 @@ export function Header() {
               className="rounded-[11px] border-2 border-cc-ink"
               priority
             />
-            <span className="font-heading text-base sm:text-lg text-cc-ink hidden sm:block">
-              Crown Crumb JA
+            <span className="font-heading text-base sm:text-lg leading-[0.9] uppercase text-cc-ink hidden sm:block">
+              Crown<br />Crumb
             </span>
           </Link>
 
@@ -172,13 +173,15 @@ export function Header() {
               )}
             </button>
 
-            {/* CTA */}
-            <Link
-              href="/products"
-              className="cc-btn cc-btn-lime hidden md:inline-flex !py-2.5 !px-5 !text-[13px]"
+            {/* CTA — WhatsApp-first ordering */}
+            <a
+              href={whatsappLink("Hi Crown Crumb! I'm interested in your products.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cc-btn cc-btn-wa hidden md:inline-flex !py-2.5 !px-5 !text-[13px]"
             >
-              Shop Now
-            </Link>
+              💬 Order pon WhatsApp
+            </a>
 
             {/* Mobile toggle */}
             <button
@@ -240,13 +243,15 @@ export function Header() {
                 </Link>
               )
             )}
-            <Link
-              href="/products"
+            <a
+              href={whatsappLink("Hi Crown Crumb! I'm interested in your products.")}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={closeMobile}
-              className="cc-btn cc-btn-lime w-full mt-3"
+              className="cc-btn cc-btn-wa w-full mt-3"
             >
-              Shop Now
-            </Link>
+              💬 Order pon WhatsApp
+            </a>
           </nav>
         </div>
       )}

@@ -1,10 +1,18 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
-import { ChevronDown, RotateCcw, Gift } from 'lucide-react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { checklistCategories } from '@/data/checklist';
-import { cn } from '@/lib/utils';
-import Link from 'next/link';
+import { whatsappLink } from '@/lib/utils';
+
+const STORAGE_KEY = 'cc_checklist';
+
+/* Per-section header colours, cycled across the categories (matches the
+   lavender / lime / pink / mint rhythm of the finalized design). */
+const SECTION_COLORS = ['#C9BCEF', '#CCFF00', '#FF5DA2', '#8FE3C4'];
+
+function keyFor(catIdx: number, itemIdx: number) {
+  return `${catIdx}-${itemIdx}`;
+}
 
 export function ChecklistContent() {
   const totalItems = useMemo(
@@ -13,170 +21,193 @@ export function ChecklistContent() {
   );
 
   const [checked, setChecked] = useState<Set<string>>(new Set());
-  const [openCats, setOpenCats] = useState<Set<number>>(new Set([0]));
 
-  const toggleItem = useCallback((key: string) => {
-    setChecked((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+  // Hydrate from localStorage on this device after mount (avoids SSR mismatch).
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (saved && typeof saved === 'object') {
+        const restored = new Set<string>();
+        for (const k of Object.keys(saved)) {
+          if (saved[k]) restored.add(k);
+        }
+        setChecked(restored);
+      }
+    } catch {
+      /* ignore malformed storage */
+    }
   }, []);
 
-  const toggleCat = useCallback((i: number) => {
-    setOpenCats((prev) => {
-      const next = new Set(prev);
-      if (next.has(i)) next.delete(i);
-      else next.add(i);
-      return next;
-    });
+  const persist = useCallback((next: Set<string>) => {
+    try {
+      const obj: Record<string, boolean> = {};
+      next.forEach((k) => {
+        obj[k] = true;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+    } catch {
+      /* storage may be unavailable — keep UI working regardless */
+    }
   }, []);
 
-  const resetAll = useCallback(() => setChecked(new Set()), []);
+  const toggleItem = useCallback(
+    (key: string) => {
+      setChecked((prev) => {
+        const next = new Set(prev);
+        if (next.has(key)) next.delete(key);
+        else next.add(key);
+        persist(next);
+        return next;
+      });
+    },
+    [persist]
+  );
 
-  const pct = totalItems > 0 ? Math.round((checked.size / totalItems) * 100) : 0;
+  const resetAll = useCallback(() => {
+    setChecked(new Set());
+    try {
+      localStorage.setItem(STORAGE_KEY, '{}');
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const done = checked.size;
+  const pct = totalItems > 0 ? Math.round((done / totalItems) * 100) : 0;
 
   return (
-    <section className="py-12 px-4">
-      <div className="max-w-3xl mx-auto">
-        {/* Header */}
-        <div className="mb-8 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-crown-lime/10 border border-crown-lime/30 rounded-full mb-4">
-            <Gift size={14} className="text-crown-lime" />
-            <span className="text-xs font-bold text-crown-lime uppercase tracking-widest">
-              Free Resource
-            </span>
-          </div>
-          <h1 className="font-heading text-3xl sm:text-4xl font-bold text-crown-white mb-3">
-            Master Vendor Checklist
-          </h1>
-          <p className="text-crown-muted max-w-lg mx-auto text-sm">
-            {totalItems} items across {checklistCategories.length} categories. Tap any item to mark it
-            packed. Use this before every event to make sure nothing is left behind.
-          </p>
-        </div>
+    <div className="bg-cc-cream text-cc-ink">
+      {/* ── Hero ─────────────────────────────────────────────── */}
+      <section
+        className="border-b-[3px] border-cc-ink px-6 pt-[52px] pb-[46px] text-center"
+        style={{
+          background:
+            'radial-gradient(120% 100% at 50% 0%, #E7DEFA 0%, #C9BCEF 60%, #B8A9E8 100%)',
+        }}
+      >
+        <span className="cc-kick -rotate-2">✅ Free download</span>
+        <h1 className="font-heading uppercase text-cc-plum text-[clamp(36px,6vw,68px)] leading-[.9] tracking-[-.03em] mt-[18px] mb-3">
+          Pop-Up Vendor Checklist
+        </h1>
+        <p className="font-semibold text-[17px] text-cc-plum max-w-[560px] mx-auto">
+          Everything you need to nail your next market — tick it off as you pack.
+          Your progress saves automatically on this device.
+        </p>
+      </section>
 
-        {/* Progress panel */}
-        <div className="bg-crown-dark-card rounded-2xl p-6 mb-8 border border-crown-dark-surface">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <p className="text-xs font-bold text-crown-muted uppercase tracking-wider mb-1">
-                Event Prep Progress
-              </p>
-              <p className="font-heading text-3xl font-bold text-crown-lime">
-                {checked.size}{' '}
-                <span className="text-base text-crown-muted font-normal">/ {totalItems} packed</span>
-              </p>
+      {/* ── Sticky progress row ──────────────────────────────── */}
+      <section className="sticky top-0 z-[90] px-6 pt-[30px] pb-4 bg-[rgba(251,247,238,.95)] backdrop-blur-[6px] border-b-2 border-cc-lav">
+        <div className="max-w-[840px] mx-auto flex items-center gap-[18px] flex-wrap">
+          <div className="flex-1 min-w-[220px]">
+            <div className="flex justify-between font-heading text-[13px] uppercase mb-2">
+              <span>Your progress</span>
+              <span>
+                {done}/{totalItems} · {pct}%
+              </span>
             </div>
-            <p className="font-heading text-4xl font-bold text-crown-dark-surface">{pct}%</p>
-          </div>
-          <div className="h-2 bg-crown-dark-surface rounded-full overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-crown-lime to-crown-gold rounded-full transition-all duration-300"
-              style={{ width: `${pct}%` }}
-            />
+            <div className="h-[18px] border-[3px] border-cc-ink rounded-full bg-cc-cream overflow-hidden">
+              <div
+                className="h-full bg-cc-lime border-r-[3px] border-cc-ink transition-[width] duration-300 motion-reduce:transition-none"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
           </div>
           <button
+            type="button"
             onClick={resetAll}
-            className="mt-3 flex items-center gap-2 text-xs text-crown-muted hover:text-crown-white transition-colors"
+            className="font-heading text-[12px] uppercase px-[18px] py-[11px] rounded-full border-[3px] border-cc-ink cursor-pointer bg-cc-cream shadow-[3px_3px_0_rgba(36,20,51,0.18)] transition-transform duration-150 motion-reduce:transition-none hover:-translate-x-px hover:-translate-y-px"
           >
-            <RotateCcw size={12} />
-            Reset All
+            Reset
           </button>
         </div>
+      </section>
 
-        {/* Categories */}
-        <div className="space-y-4">
+      {/* ── Section cards ────────────────────────────────────── */}
+      <section className="px-6 pt-[30px] pb-[50px]">
+        <div className="max-w-[840px] mx-auto flex flex-col gap-[22px]">
           {checklistCategories.map((cat, catIdx) => {
-            const isOpen = openCats.has(catIdx);
-            const catChecked = cat.items.filter((_, j) =>
-              checked.has(`${catIdx}-${j}`)
-            ).length;
+            const color = SECTION_COLORS[catIdx % SECTION_COLORS.length];
 
             return (
               <div
-                key={catIdx}
-                className="bg-crown-dark-card rounded-2xl border border-crown-dark-surface overflow-hidden"
+                key={cat.name}
+                className="bg-cc-cream border-[3px] border-cc-ink rounded-[22px] shadow-[6px_6px_0_rgba(36,20,51,0.16)] overflow-hidden"
               >
-                <button
-                  onClick={() => toggleCat(catIdx)}
-                  className="w-full flex items-center gap-3 px-5 py-4 text-left"
+                <div
+                  className="flex items-center gap-3 px-[22px] py-[18px] border-b-[3px] border-cc-ink"
+                  style={{ background: color }}
                 >
-                  <span className="text-xl">{cat.icon}</span>
-                  <span className="flex-1 font-heading text-base font-bold text-crown-white">
+                  <span className="text-[24px]" aria-hidden="true">
+                    {cat.icon}
+                  </span>
+                  <h3 className="font-heading text-[18px] uppercase leading-none text-cc-ink">
                     {cat.name}
-                  </span>
-                  <span className="text-xs font-bold text-crown-muted bg-crown-dark-surface px-2 py-1 rounded-full">
-                    {catChecked}/{cat.items.length}
-                  </span>
-                  <ChevronDown
-                    size={16}
-                    className={cn(
-                      'text-crown-muted transition-transform duration-200',
-                      isOpen && 'rotate-180'
-                    )}
-                  />
-                </button>
+                  </h3>
+                </div>
 
-                {isOpen && (
-                  <div className="px-5 pb-4 space-y-1">
-                    {cat.items.map((item, itemIdx) => {
-                      const key = `${catIdx}-${itemIdx}`;
-                      const isDone = checked.has(key);
+                <div className="px-[14px] py-[10px]">
+                  {cat.items.map((item, itemIdx) => {
+                    const key = keyFor(catIdx, itemIdx);
+                    const isDone = checked.has(key);
 
-                      return (
-                        <button
-                          key={key}
-                          onClick={() => toggleItem(key)}
-                          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-crown-dark-surface transition-colors text-left"
+                    return (
+                      <button
+                        type="button"
+                        key={key}
+                        onClick={() => toggleItem(key)}
+                        aria-pressed={isDone}
+                        className="w-full text-left bg-transparent border-none cursor-pointer flex items-center gap-[14px] px-2 py-3 border-b border-[#EDE7DA] last:border-b-0"
+                      >
+                        <span
+                          className={`flex-none w-[26px] h-[26px] rounded-lg border-[3px] border-cc-ink flex items-center justify-center font-heading text-[15px] text-cc-ink ${
+                            isDone ? 'bg-cc-lime' : 'bg-cc-cream'
+                          }`}
+                          aria-hidden="true"
                         >
-                          <div
-                            className={cn(
-                              'w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 text-xs transition-all',
-                              isDone
-                                ? 'bg-crown-lime border-crown-lime text-crown-dark'
-                                : 'border-crown-dark-surface'
-                            )}
-                          >
-                            {isDone && '\u2713'}
-                          </div>
-                          <span
-                            className={cn(
-                              'text-sm flex-1',
-                              isDone ? 'line-through text-crown-muted' : 'text-crown-white'
-                            )}
-                          >
-                            {item.label}
+                          {isDone ? '✓' : ''}
+                        </span>
+                        <span
+                          className={`text-[15.5px] font-semibold flex-1 ${
+                            isDone
+                              ? 'line-through text-[#9a8faa]'
+                              : 'text-cc-ink'
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                        {item.essential && !isDone && (
+                          <span className="flex-none text-[9px] font-heading uppercase tracking-wider text-cc-plum bg-cc-lav/60 border-2 border-cc-ink px-2 py-0.5 rounded-full">
+                            Must-have
                           </span>
-                          {item.essential && (
-                            <span className="text-[9px] font-bold uppercase tracking-wider bg-orange-900/40 text-orange-300 px-2 py-0.5 rounded-md shrink-0">
-                              Essential
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             );
           })}
         </div>
+      </section>
 
-        {/* CTA */}
-        <div className="mt-10 text-center">
-          <p className="text-sm text-crown-muted mb-4">
-            Need the supplies on this list? We have them.
-          </p>
-          <Link
-            href="/products"
-            className="inline-block px-8 py-3 bg-crown-lime text-crown-dark font-bold rounded-full hover:bg-crown-lime/90 transition-colors"
-          >
-            Shop Products
-          </Link>
-        </div>
-      </div>
-    </section>
+      {/* ── Lime CTA band ────────────────────────────────────── */}
+      <section className="bg-cc-lime border-t-[3px] border-b-[3px] border-cc-ink px-6 py-12 text-center">
+        <h2 className="font-heading uppercase text-cc-ink text-[clamp(26px,3.6vw,40px)] leading-[.95] tracking-[-.02em]">
+          Want this as a laminated booth card?
+        </h2>
+        <p className="font-bold text-[16px] text-cc-ink max-w-[520px] mx-auto mt-[14px] mb-[22px]">
+          We print this checklist on a wipe-clean card you can chalk-tick at every
+          market. Ask DeeDee to add one to your order.
+        </p>
+        <a
+          href={whatsappLink('I want the printed vendor checklist card')}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="cc-btn cc-btn-wa"
+        >
+          💬 Get my booth card
+        </a>
+      </section>
+    </div>
   );
 }

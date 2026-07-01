@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Calendar, MapPin, Plus, List, LayoutGrid } from 'lucide-react';
+import { MapPin, List, LayoutGrid } from 'lucide-react';
 import { events, getUpcomingEvents, groupEventsByMonth } from '@/data/events';
 import type { EventCategory, Parish, VendorEvent } from '@/types';
 import { AddEventForm } from '@/components/events/AddEventForm';
@@ -41,7 +41,12 @@ const CATEGORY_OPTIONS: (EventCategory | 'all')[] = [
 ];
 
 const categoryLabel = (c: EventCategory | 'all') =>
-  c === 'all' ? 'All types' : c.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+  c === 'all' ? 'All events' : c.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+
+const CHIP_BASE =
+  'font-heading text-xs uppercase px-4 py-2.5 rounded-full border-[3px] border-cc-ink cursor-pointer transition hover:-translate-x-px hover:-translate-y-px';
+const CHIP_ON = 'bg-cc-ink text-cc-lime shadow-[4px_4px_0_#CCFF00]';
+const CHIP_OFF = 'bg-cc-cream text-cc-ink shadow-[3px_3px_0_rgba(36,20,51,0.18)]';
 
 export function EventsContent() {
   const [view, setView] = useState<'list' | 'calendar'>('calendar');
@@ -62,105 +67,86 @@ export function EventsContent() {
   const byMonth = useMemo(() => groupEventsByMonth(filtered), [filtered]);
 
   return (
-    <div className="min-h-screen bg-crown-dark text-crown-white">
+    <div className="min-h-screen bg-cc-cream text-cc-ink">
       {/* Hero */}
-      <section className="border-b border-white/5 py-12 sm:py-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cc-plum border-2 border-cc-ink text-xs font-bold uppercase tracking-widest text-cc-lime mb-4">
-                <Calendar size={12} />
-                Pop-Up Vendor Calendar
-              </div>
-              <h1 className="font-heading text-4xl sm:text-5xl font-bold text-cc-ink mb-4">
-                Upcoming Events Across Jamaica
-              </h1>
-              <p className="text-crown-muted text-lg leading-relaxed">
-                Craft fairs, food expos, cultural festivals, and holiday markets where
-                Jamaican pop-up vendors can register. Hand-curated from the Jamaica
-                Tourism Board, JCDC, parish councils, and community Instagram — because
-                the real action isn&apos;t on Eventbrite.
-              </p>
-            </div>
-            <button
-              onClick={() => setShowAddForm(true)}
-              className="flex items-center gap-2 px-5 py-3 bg-crown-lime text-crown-dark font-bold rounded-full hover:brightness-110 transition whitespace-nowrap"
-            >
-              <Plus size={18} />
-              Add an Event
-            </button>
-          </div>
-
-        </div>
+      <section
+        className="border-b-[3px] border-cc-ink px-6 pt-13 pb-12 text-center"
+        style={{
+          background:
+            'radial-gradient(120% 100% at 50% 0%, #E7DEFA 0%, #C9BCEF 60%, #B8A9E8 100%)',
+        }}
+      >
+        <span className="cc-kick -rotate-2">📅 Vendor calendar</span>
+        <h1 className="font-heading uppercase text-[clamp(38px,6.4vw,72px)] leading-[0.9] tracking-tight mt-[18px] mb-3 text-cc-plum">
+          Upcoming Events
+        </h1>
+        <p className="font-semibold text-[17px] text-cc-plum max-w-[600px] mx-auto">
+          Craft fairs, food expos, and cultural festivals across Jamaica where pop-up vendors can
+          register. Hand-curated from JTB, JCDC, parish councils, and community IG.
+        </p>
       </section>
 
-      {/* Controls */}
-      <section className="sticky top-16 sm:top-20 z-40 bg-crown-dark/90 backdrop-blur-md border-b border-white/5">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
-          <div className="flex gap-2">
+      {/* Sticky filter bar */}
+      <section className="sticky top-16 sm:top-20 z-40 px-4 sm:px-6 pt-6 pb-3 bg-cc-cream/95 backdrop-blur-md border-b-[3px] border-cc-ink">
+        <div className="max-w-[1100px] mx-auto flex flex-col gap-3 items-center">
+          {/* View toggle */}
+          <div className="flex gap-2.5 flex-wrap justify-center">
             <button
               onClick={() => setView('calendar')}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition ${
-                view === 'calendar'
-                  ? 'bg-crown-lime text-crown-dark font-semibold'
-                  : 'bg-crown-dark-surface text-crown-white hover:bg-white/5'
-              }`}
+              className={`${CHIP_BASE} inline-flex items-center gap-2 ${view === 'calendar' ? CHIP_ON : CHIP_OFF}`}
             >
-              <LayoutGrid size={14} />
+              <LayoutGrid size={13} />
               Calendar
             </button>
             <button
               onClick={() => setView('list')}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition ${
-                view === 'list'
-                  ? 'bg-crown-lime text-crown-dark font-semibold'
-                  : 'bg-crown-dark-surface text-crown-white hover:bg-white/5'
-              }`}
+              className={`${CHIP_BASE} inline-flex items-center gap-2 ${view === 'list' ? CHIP_ON : CHIP_OFF}`}
             >
-              <List size={14} />
+              <List size={13} />
               List
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-2 items-center text-sm">
-            <label className="flex items-center gap-2">
-              <MapPin size={14} className="text-crown-muted" />
-              <select
-                value={parishFilter}
-                onChange={(e) => setParishFilter(e.target.value as Parish | 'all')}
-                className="bg-crown-dark-surface text-crown-white border border-white/10 rounded-md px-2 py-1.5 focus:outline-none focus:border-crown-lime"
+          {/* Category chips */}
+          <div className="flex gap-2.5 flex-wrap justify-center">
+            {CATEGORY_OPTIONS.map((c) => (
+              <button
+                key={c}
+                onClick={() => setCategoryFilter(c)}
+                className={`${CHIP_BASE} ${categoryFilter === c ? CHIP_ON : CHIP_OFF}`}
               >
-                {PARISH_OPTIONS.map((p) => (
-                  <option key={p} value={p}>
-                    {p === 'all' ? 'All parishes' : p}
-                  </option>
-                ))}
-              </select>
-            </label>
+                {categoryLabel(c)}
+              </button>
+            ))}
+          </div>
+
+          {/* Parish filter */}
+          <label className="inline-flex items-center gap-2">
+            <MapPin size={16} className="text-cc-plum" />
             <select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value as EventCategory | 'all')}
-              className="bg-crown-dark-surface text-crown-white border border-white/10 rounded-md px-2 py-1.5 focus:outline-none focus:border-crown-lime"
+              value={parishFilter}
+              onChange={(e) => setParishFilter(e.target.value as Parish | 'all')}
+              className="font-heading text-xs uppercase px-4 py-2 rounded-full border-[3px] border-cc-ink bg-cc-cream text-cc-ink shadow-[3px_3px_0_rgba(36,20,51,0.18)] cursor-pointer focus:outline-none"
             >
-              {CATEGORY_OPTIONS.map((c) => (
-                <option key={c} value={c}>
-                  {categoryLabel(c)}
+              {PARISH_OPTIONS.map((p) => (
+                <option key={p} value={p}>
+                  {p === 'all' ? 'All parishes' : p}
                 </option>
               ))}
             </select>
-          </div>
+          </label>
         </div>
       </section>
 
       {/* Body */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <section className="max-w-[1100px] mx-auto px-6 py-8">
         {filtered.length === 0 && (
           <div className="text-center py-16">
-            <p className="text-crown-muted">
+            <p className="text-cc-plum font-semibold">
               No events match those filters yet. Know of one?{' '}
               <button
                 onClick={() => setShowAddForm(true)}
-                className="text-cc-lav-deep font-semibold underline hover:no-underline"
+                className="text-cc-lav-deep font-bold underline hover:no-underline"
               >
                 Add it to the calendar
               </button>
@@ -169,18 +155,16 @@ export function EventsContent() {
           </div>
         )}
 
-        {view === 'calendar' && filtered.length > 0 && (
-          <EventCalendar events={filtered} />
-        )}
+        {view === 'calendar' && filtered.length > 0 && <EventCalendar events={filtered} />}
 
         {view === 'list' && filtered.length > 0 && (
           <div className="space-y-10">
             {Array.from(byMonth.entries()).map(([month, list]) => (
               <div key={month}>
-                <h2 className="font-heading text-2xl font-bold text-cc-ink mb-4">
+                <h2 className="font-heading text-2xl uppercase text-cc-plum mb-4">
                   {formatMonth(month)}
                 </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-[22px]">
                   {list.map((e) => (
                     <EventCard key={e.slug} event={e} />
                   ))}
@@ -190,10 +174,10 @@ export function EventsContent() {
           </div>
         )}
 
-        <div className="mt-12 pt-8 border-t border-white/5 text-sm text-crown-muted">
+        <div className="mt-12 pt-8 border-t-2 border-dashed border-cc-lav text-sm text-cc-plum/80">
           <p className="mb-2">
-            <strong className="text-crown-white">Dates & booth fees change.</strong> Always click
-            the source link on an event card to verify the latest info with the host before paying
+            <strong className="text-cc-ink">Dates &amp; booth fees change.</strong> Always click the
+            source link on an event card to verify the latest info with the host before paying
             registration.
           </p>
           <p>
@@ -201,13 +185,30 @@ export function EventsContent() {
             one via{' '}
             <button
               onClick={() => setShowAddForm(true)}
-              className="text-cc-lav-deep font-semibold underline hover:no-underline"
+              className="text-cc-lav-deep font-bold underline hover:no-underline"
             >
               Add an Event
             </button>{' '}
             — Danielle reviews every submission before it goes live.
           </p>
         </div>
+      </section>
+
+      {/* Bottom CTA band */}
+      <section className="bg-cc-plum border-t-[3px] border-cc-ink px-6 py-12 text-center text-cc-cream">
+        <h2 className="font-heading uppercase text-[clamp(26px,3.6vw,40px)] leading-[0.95] tracking-tight text-cc-lime">
+          Hosting a market or know of one?
+        </h2>
+        <p className="font-bold text-base text-cc-lav max-w-[520px] mx-auto mt-3.5 mb-5">
+          Tell us and we&apos;ll add it to the calendar — and help your vendors show up looking sharp.
+        </p>
+        <button
+          onClick={() => setShowAddForm(true)}
+          className="cc-btn"
+          style={{ background: '#FF5DA2', color: '#fff', boxShadow: '4px 4px 0 #CCFF00' }}
+        >
+          Submit an event →
+        </button>
       </section>
 
       {showAddForm && <AddEventForm onClose={() => setShowAddForm(false)} />}

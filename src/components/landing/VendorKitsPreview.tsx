@@ -1,93 +1,95 @@
-'use client';
-
-import Image from 'next/image';
 import Link from 'next/link';
 import { vendorKits } from '@/data/vendor-kits';
-import { AnimatedSection } from '@/components/ui/AnimatedSection';
-import { ContainerScrollAnimation } from '@/components/ui/ContainerScrollAnimation';
+import { products } from '@/data/products';
 
-// Brand-aligned tier banners (white text stays readable on each)
-const tierColors = {
-  beginner: 'from-[#6a5a9a] to-[#4a3a78]', // lavender-deep
-  intermediate: 'from-[#34204A] to-[#241433]', // plum
-  expert: 'from-[#c43d7a] to-[#8a2a55]', // pop-pink deep
-};
+const productName = new Map(products.map((p) => [p.slug, p.name]));
 
-const tierBadge = {
+const tierLabel: Record<string, string> = {
   beginner: 'Beginner',
   intermediate: 'Intermediate',
   expert: 'Expert',
 };
 
+// Per-card neo-brutalist accents, keyed by position (matches finalized design).
+const cardStyles = [
+  { shadow: '#C9BCEF', btnBg: '#CCFF00', btnColor: '#1A1020' },
+  { shadow: '#CCFF00', btnBg: '#25D366', btnColor: '#ffffff' },
+  { shadow: '#FF5DA2', btnBg: '#CCFF00', btnColor: '#1A1020' },
+];
+
 export function VendorKitsPreview() {
   return (
-    <section className="py-20 px-4 bg-crown-dark-card">
-      <div className="max-w-7xl mx-auto">
-        <AnimatedSection>
-          <div className="text-center mb-12">
-            <p className="text-crown-lime font-heading text-sm font-bold uppercase tracking-widest mb-3">
-              Curated Bundles
-            </p>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-crown-white">
-              Vendor Kit Collections
-            </h2>
-            <p className="text-crown-muted mt-3 max-w-xl mx-auto">
-              Three tiers built for every stage of the vendor journey &mdash; from first market to full festival anchor.
-            </p>
-          </div>
-        </AnimatedSection>
+    <section className="bg-cc-plum border-y-4 border-cc-ink text-cc-cream py-16 px-6">
+      <div className="max-w-[1180px] mx-auto">
+        <div className="mb-9">
+          <span className="font-heading text-xs uppercase tracking-[0.05em] text-cc-pink">
+            Curated Bundles
+          </span>
+          <h2 className="font-heading uppercase text-[clamp(34px,5vw,50px)] leading-[0.92] tracking-[-0.02em] text-cc-lime mt-1.5">
+            Pick yuh kit
+          </h2>
+          <p className="font-bold max-w-[460px] mt-3 text-cc-lav">
+            Three bundles — from yuh first market day to a full pop-up empire. Every kit saves 10%.
+          </p>
+        </div>
 
-        <ContainerScrollAnimation>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {vendorKits.map((kit, i) => (
-              <AnimatedSection key={kit.slug} delay={i * 120}>
-              <Link href={`/vendor-kits#${kit.slug}`} className="group block h-full">
-                <div className="bg-crown-dark-card rounded-2xl overflow-hidden border-[3px] border-cc-ink shadow-[6px_6px_0_rgba(36,20,51,0.18)] group-hover:shadow-[10px_10px_0_rgba(36,20,51,0.26)] group-hover:-translate-y-1.5 transition-all duration-200 h-full flex flex-col">
-                  <div className={`relative h-48 bg-gradient-to-br ${tierColors[kit.tier]} p-6 flex flex-col justify-end`}>
-                    <div className="absolute inset-0 overflow-hidden">
-                      <Image
-                        src={kit.image}
-                        alt={kit.name}
-                        fill
-                        className="object-cover opacity-30 group-hover:opacity-40 transition-opacity"
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                      />
-                    </div>
-                    <div className="relative z-10">
-                      <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-white/60 bg-white/10 border border-white/20 px-3 py-1 rounded-full mb-3">
-                        {tierBadge[kit.tier]} Package
-                      </span>
-                      <h3 className="font-heading text-2xl font-bold text-white leading-tight">
-                        {kit.name}
-                      </h3>
-                      <p className="text-xs text-white/60 mt-1 italic">{kit.jamaicaMeaning}</p>
-                    </div>
-                  </div>
-                  <div className="p-5 flex-1 flex flex-col">
-                    <p className="text-xs italic text-crown-muted mb-3">&ldquo;{kit.tagline}&rdquo;</p>
-                    <p className="text-sm text-crown-muted leading-relaxed flex-1">
-                      {kit.description}
-                    </p>
-                    <div className="mt-4 flex items-center justify-between">
-                      <span className="text-xs text-crown-muted">
-                        {kit.includedProductSlugs.length} products
-                      </span>
-                      {kit.comparePrice && kit.price && kit.comparePrice > kit.price && (
-                        <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-crown-lime/15 border border-crown-lime/40 text-crown-lime font-bold">
-                          Save {Math.round((1 - kit.price / kit.comparePrice) * 100)}%
-                        </span>
-                      )}
-                      <span className="text-sm font-bold text-crown-lime group-hover:underline">
-                        View Kit &rarr;
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            </AnimatedSection>
-            ))}
-          </div>
-        </ContainerScrollAnimation>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {vendorKits.map((kit, i) => {
+            const style = cardStyles[i] ?? cardStyles[0];
+            const popular = i === 1;
+            const savePct =
+              kit.comparePrice && kit.price
+                ? Math.round((1 - kit.price / kit.comparePrice) * 100)
+                : 10;
+            const highlights = kit.includedProductSlugs
+              .slice(0, 3)
+              .map((slug) => productName.get(slug) ?? slug);
+
+            return (
+              <div
+                key={kit.slug}
+                className="relative bg-cc-cream text-cc-ink border-[3px] border-cc-ink rounded-[24px] p-7 flex flex-col transition-transform duration-200 hover:-translate-x-[3px] hover:-translate-y-[3px]"
+                style={{ boxShadow: `7px 7px 0 ${style.shadow}` }}
+              >
+                {popular && (
+                  <span className="absolute -top-3.5 right-5 bg-cc-pink text-white font-heading text-[11px] uppercase px-3.5 py-1.5 rounded-full border-2 border-cc-ink rotate-[4deg]">
+                    Most Popular
+                  </span>
+                )}
+                <span className="font-heading text-xs uppercase text-cc-pink">
+                  {tierLabel[kit.tier]}
+                </span>
+                <h3 className="font-heading text-[25px] uppercase leading-[0.95] mt-1.5 mb-1">
+                  {kit.name}
+                </h3>
+                <p className="text-[13px] font-semibold italic text-cc-lav-deep mb-3.5">
+                  “{kit.tagline}”
+                </p>
+                <span className="font-heading text-[15px] text-cc-plum">
+                  {kit.includedProductSlugs.length} products · Save {savePct}%
+                </span>
+                <ul className="list-none my-4 grid gap-2.5 flex-1">
+                  {highlights.map((item) => (
+                    <li
+                      key={item}
+                      className="text-sm font-semibold flex gap-2.5 text-[#5a4a6a]"
+                    >
+                      <span className="text-cc-lav-deep">●</span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href={`/vendor-kits#${kit.slug}`}
+                  className="cc-btn text-[13px]"
+                  style={{ background: style.btnBg, color: style.btnColor }}
+                >
+                  View kit →
+                </Link>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

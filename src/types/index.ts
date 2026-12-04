@@ -49,6 +49,12 @@ export interface Product {
   priceTiers?: PriceTier[];
   inStock: boolean;
   bulkyItem?: boolean;
+  /**
+   * Colours the customer can choose between. Colour never changes the price.
+   * When present, the product page shows a colour picker and the chosen
+   * colour is written into the cart line and the Stripe checkout.
+   */
+  colours?: string[];
 }
 
 export interface VendorKit {

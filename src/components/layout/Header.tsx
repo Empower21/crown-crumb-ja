@@ -24,6 +24,7 @@ const navItems: NavItem[] = [
     label: 'Products',
     children: [
       { href: '/products', label: 'All Products' },
+      { href: '/christmas', label: 'Christmas Tins' },
       { href: '/vendor-kits', label: 'Vendor Kits' },
       { href: '/checklist', label: 'Free Checklist' },
     ],

@@ -3,6 +3,7 @@ import { getStripe } from '@/lib/stripe';
 import { products } from '@/data/products';
 import type { Product } from '@/types';
 import { fallbackRates, getCurrencyForCountry } from '@/data/currency-config';
+import { PICKUP_NOTE, DELIVERY_NOTE } from '@/data/christmas';
 
 export const runtime = 'nodejs';
 
@@ -78,6 +79,13 @@ export async function POST(request: Request) {
     }
 
     const priceJMD = item.variantPriceJMD ?? product.price;
+    // A variant price is sent by the browser, so only accept it when it is one
+    // of this product's own catalogue prices. Otherwise an edited request
+    // could pay any amount it liked.
+    const cataloguePrices = [product.price, ...(product.priceTiers ?? []).map((t) => t.priceJMD)];
+    if (priceJMD !== null && !cataloguePrices.includes(priceJMD)) {
+      return NextResponse.json({ error: `Price mismatch for ${product.name}` }, { status: 400 });
+    }
     if (priceJMD === null || priceJMD <= 0) {
       return NextResponse.json(
         { error: `Cannot charge for ${product.name} — price unavailable` },
@@ -117,6 +125,9 @@ export async function POST(request: Request) {
       },
       phone_number_collection: { enabled: true },
       billing_address_collection: 'auto',
+      custom_text: {
+        shipping_address: { message: `${DELIVERY_NOTE} ${PICKUP_NOTE}` },
+      },
       automatic_tax: { enabled: false },
       metadata: {
         source: 'crown-crumb-ja-web',

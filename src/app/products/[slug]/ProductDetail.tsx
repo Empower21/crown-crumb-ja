@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, Check, ShoppingBag, MessageCircle } from 'lucide-react';
+import { ArrowLeft, Check, ShoppingBag, MessageCircle, CreditCard } from 'lucide-react';
 import { whatsappLink, openWhatsApp } from '@/lib/utils';
 import { useCart } from '@/context/CartContext';
 import { useGeoPrice } from '@/hooks/useGeoPrice';
@@ -12,10 +12,13 @@ import { PriceTierSelector } from '@/components/products/PriceTierSelector';
 import { getPriceDisplay } from '@/lib/product-pricing';
 import type { Product } from '@/types';
 import { products } from '@/data/products';
+import { PICKUP_NOTE, DELIVERY_NOTE, PAYMENT_NOTE, payPath, slugKey } from '@/data/christmas';
 
 export function ProductDetail({ product }: { product: Product }) {
   const [activeImage, setActiveImage] = useState(0);
   const [activeTierIndex, setActiveTierIndex] = useState(0);
+  const [activeColour, setActiveColour] = useState(product.colours?.[0]);
+  const isChristmas = product.tags.includes('christmas');
   const { addItem, setIsOpen } = useCart();
   const { formatGeoPrice } = useGeoPrice();
 
@@ -35,10 +38,12 @@ export function ProductDetail({ product }: { product: Product }) {
       // Use a slug-safe version of the tier label so rental + sale tiers
       // with the same quantity (e.g., 10x30 canopy) don't collide.
       const tierKey = activeTier.unitLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      // Colour is part of the variant so purple and green sit on separate cart lines.
+      const colourKey = activeColour ? `::${slugKey(activeColour)}` : '';
       const variant: Product = {
         ...product,
-        slug: `${product.slug}::${tierKey}`,
-        name: `${product.name} — ${activeTier.unitLabel}`,
+        slug: `${product.slug}::${tierKey}${colourKey}`,
+        name: [product.name, activeTier.unitLabel, activeColour].filter(Boolean).join(' — '),
         price: activeTier.priceJMD,
       };
       addItem(variant);
@@ -149,6 +154,36 @@ export function ProductDetail({ product }: { product: Product }) {
               />
             )}
 
+            {/* Colour picker — only when the product comes in more than one colour */}
+            {product.colours && product.colours.length > 1 && (
+              <div>
+                <h3 className="font-heading text-sm font-bold text-crown-white uppercase tracking-wider mb-3">
+                  Choose Colour
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {product.colours.map((colour) => {
+                    const isActive = colour === activeColour;
+                    return (
+                      <button
+                        key={colour}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setActiveColour(colour)}
+                        className={`px-4 py-2 rounded-full border-2 text-sm font-semibold transition ${
+                          isActive
+                            ? 'border-crown-lime bg-crown-lime/10 text-crown-white'
+                            : 'border-crown-dark-surface bg-crown-dark-card text-crown-muted hover:border-crown-muted'
+                        }`}
+                      >
+                        {colour}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-xs text-crown-muted mt-2">Same price for every colour.</p>
+              </div>
+            )}
+
             {/* Features */}
             <div>
               <h3 className="font-heading text-sm font-bold text-crown-white uppercase tracking-wider mb-3">
@@ -191,6 +226,15 @@ export function ProductDetail({ product }: { product: Product }) {
                 <ShoppingBag size={18} />
                 {activeTier?.quoteOnly ? 'Request Quote Instead' : 'Add to Cart'}
               </button>
+              {isChristmas && activeTier && !activeTier.quoteOnly && activeTier.priceJMD !== null && (
+                <a
+                  href={payPath(product.slug, activeTier.quantity, activeColour)}
+                  className="flex items-center justify-center gap-2 px-6 py-3 bg-cc-plum text-cc-lime font-bold rounded-full hover:brightness-125 transition-all"
+                >
+                  <CreditCard size={18} />
+                  Pay now by card
+                </a>
+              )}
               {(() => {
                 const askMsg = `Hi Crown Crumb! I'm interested in the ${product.name}. Can I get pricing and availability?`;
                 return (
@@ -209,11 +253,20 @@ export function ProductDetail({ product }: { product: Product }) {
             </div>
 
             {/* Delivery Estimator */}
-            <DeliveryEstimator product={product} />
+            {/* Christmas stock is pickup-first; delivery is quoted on WhatsApp */}
+            {!isChristmas && <DeliveryEstimator product={product} />}
 
             {/* Payment info */}
             <div className="bg-crown-dark-card rounded-xl p-4 space-y-2 text-xs text-crown-muted">
-              <p><span className="text-crown-white font-bold">Payment:</span> Cash on Delivery or Online Payment (card via Stripe).</p>
+              {isChristmas ? (
+                <>
+                  <p><span className="text-crown-white font-bold">Pickup:</span> {PICKUP_NOTE}</p>
+                  <p><span className="text-crown-white font-bold">Delivery:</span> {DELIVERY_NOTE}</p>
+                  <p><span className="text-crown-white font-bold">Payment:</span> {PAYMENT_NOTE}</p>
+                </>
+              ) : (
+                <p><span className="text-crown-white font-bold">Payment:</span> Cash on Delivery or Online Payment (card via Stripe).</p>
+              )}
               <p><span className="text-crown-white font-bold">Currency:</span> Prices shown in your selected currency. Default is Jamaican Dollars (JMD); international visitors see prices in USD/CAD/GBP automatically.</p>
             </div>
           </div>

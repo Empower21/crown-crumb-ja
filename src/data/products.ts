@@ -632,10 +632,10 @@ export const products: Product[] = [
     name: 'Mini Square Cake Pans with Lids — 5oz',
     category: 'baking-supplies',
     description:
-      'Square foil cake pans with clear snap-on lids, in purple, green or silver. Sized for brownies, rum cake and cheesecake portions that go from the oven straight to the customer. Every set comes with a pan, a lid, a spoon and a tamper seal. In stock in Jamaica.',
+      'Square foil cake pans with clear snap-on lids, in purple or green. Sized for brownies, rum cake and cheesecake portions that go from the oven straight to the customer. Every set comes with a pan, a lid, a spoon and a tamper seal. In stock in Jamaica.',
     features: [
       'Each set: foil pan, clear lid, spoon and tamper seal',
-      'Three colours: purple, green or silver',
+      'Two colours: purple or green',
       'Bake, cool, lid and sell in the same pan',
       'Oven safe (pans only, add the lids after cooling)',
       'Good for brownies, rum cake, cheesecake and bread pudding',
@@ -656,10 +656,10 @@ export const products: Product[] = [
       'Top Width': '9cm / 3.5"',
       'Base Width': '7cm / 2.75"',
       'Height with Lid': '5cm / 2"',
-      Colours: 'Purple, green, silver',
+      Colours: 'Purple, green',
       'Each Set': 'Pan + lid + spoon + tamper seal',
     },
-    tags: ['christmas', 'baking', 'square', 'pans', 'lids', 'foil', 'brownie', 'purple', 'green', 'silver'],
+    tags: ['christmas', 'baking', 'square', 'pans', 'lids', 'foil', 'brownie', 'purple', 'green'],
     price: 3000,
     priceTiers: [
       { quantity: 20,  unitLabel: '20 sets',  priceJMD: 3000 },
@@ -667,7 +667,7 @@ export const products: Product[] = [
       { quantity: 100, unitLabel: '100 sets', priceJMD: 14000 },
       { quantity: 0,   unitLabel: 'Wholesale', priceJMD: null, thresholdLabel: 'Over 100 sets', quoteOnly: true },
     ],
-    colours: ['Purple', 'Green', 'Silver'],
+    colours: ['Purple', 'Green'],
     inStock: true,
   },
   {

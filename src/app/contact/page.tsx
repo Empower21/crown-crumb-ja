@@ -127,7 +127,7 @@ export default function ContactPage() {
                   Order pon WhatsApp
                 </div>
                 <div className="mt-1 text-[13px] font-bold opacity-90">
-                  Fastest reply · +1 (954) 419-5017
+                  Fastest reply · tap to open the chat
                 </div>
               </div>
             </a>

@@ -11,8 +11,7 @@ const DEFAULT_MSG =
  *
  * Short link that opens the Crown Crumb WhatsApp chat with a ready-made
  * message. Posters, captions and print ads use this instead of printing the
- * phone number, because messages typed to the number by hand do not reach
- * the shop, while this link does.
+ * phone number, so the number can change without reprinting anything.
  */
 export function GET(request: Request) {
   const text = new URL(request.url).searchParams.get('text')?.slice(0, 500);

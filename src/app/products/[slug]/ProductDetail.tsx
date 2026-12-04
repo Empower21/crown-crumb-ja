@@ -37,7 +37,7 @@ export function ProductDetail({ product }: { product: Product }) {
     if (activeTier && !activeTier.quoteOnly && activeTier.priceJMD !== null) {
       // Use a slug-safe version of the tier label so rental + sale tiers
       // with the same quantity (e.g., 10x30 canopy) don't collide.
-      const tierKey = activeTier.unitLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const tierKey = slugKey(activeTier.unitLabel);
       // Colour is part of the variant so purple and green sit on separate cart lines.
       const colourKey = activeColour ? `::${slugKey(activeColour)}` : '';
       const variant: Product = {

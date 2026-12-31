@@ -116,3 +116,13 @@ body::after{display:none}
 .cc3d #menu .money{display:flex;align-items:center;justify-content:space-between;margin-top:22px;font-weight:700;font-size:15px}
 .cc3d #currency button{min-height:44px}
 @media (max-width:420px){.cc3d .nav{gap:10px}.cc3d .navend{gap:8px}.cc3d .navend .pill{padding:0 14px}}
+
+/* WhatsApp bubble in the top bar: a labelled pill on wide screens, a round bubble below that */
+.cc3d #waBtn{position:relative;padding:0 18px 0 13px}.cc3d #waBtn svg{flex:none}
+.cc3d #waBtn::before{content:"";position:absolute;inset:-3px;z-index:-1;border-radius:inherit;background:var(--wa);animation:cc-wa-ring 2.8s ease-out infinite}
+.cc3d #waBtn:hover::before,.cc3d #waBtn:active::before{display:none}
+@keyframes cc-wa-ring{0%{transform:scale(1);opacity:.75}60%,100%{transform:scale(1.28,1.6);opacity:0}}
+@media (max-width:1140px){.cc3d #waBtn,.cc3d .navend #waBtn{width:48px;padding:0}.cc3d #waBtn span{display:none}}
+@media (max-width:420px){.cc3d .navend{gap:7px}.cc3d .navend .pill{padding:0 10px;gap:6px}}
+@media (max-width:380px){.cc3d .nav{gap:8px}.cc3d .brand{font-size:18px}.cc3d .navend .pill{padding:0 9px}}
+@media (max-width:340px){.cc3d .nav{gap:6px;padding-inline:10px}.cc3d .brand{font-size:16px;padding:7px 7px 6px}.cc3d .navend{gap:6px}.cc3d .navend .pill{padding:0 6px;font-size:14px}.cc3d .navend #waBtn{width:44px;padding:0}}

@@ -3,6 +3,9 @@ import type { Product } from '@/types';
 import { products } from '@/data/products';
 import { vendorKits } from '@/data/vendor-kits';
 
+/** What the WhatsApp bubble in the top bar writes for the customer. */
+export const WA_MESSAGE = "Hi Crown Crumb! I'm interested in your products.";
+
 /** Items that exist on the 3D stall, with the short names used on its buttons. */
 export const SHORT: Record<string, string> = {
   'mini-chalkboard-stands': 'Chalkboards',

@@ -4,7 +4,8 @@
 import type { Product } from '@/types';
 import { COVER_COLOURS } from '@/data/stall-options';
 import { kitLine, tierLine, withCoverColour } from '@/lib/cart-line';
-import { BY, COVER, KITS, RISERS, SHORT, esc, picture, price, sellable } from './catalogue';
+import { isMobileBrowser, whatsappMobileLink } from '@/lib/utils';
+import { BY, COVER, KITS, RISERS, SHORT, WA_MESSAGE, esc, picture, price, sellable } from './catalogue';
 
 export interface Bridge {
   add(lines: Product[]): void;
@@ -131,6 +132,11 @@ export function startShop(bridge: Bridge) {
     const hit = (name: string) => t.closest<HTMLElement>(`[data-${name}]`);
     if (hit('close') || t.tagName === 'DIALOG') t.closest('dialog')?.close();
     if (t.closest('#cartBtn')) bridge.openCart();
+    // Phones go straight to the app, so WhatsApp's in-between page never shows the number.
+    if (t.closest('#waBtn') && isMobileBrowser()) {
+      e.preventDefault();
+      window.location.href = whatsappMobileLink(WA_MESSAGE);
+    }
     if (t.closest('#menuBtn')) $<HTMLDialogElement>('#menu').showModal();
     const open = hit('open');
     if (open) openCard(open.dataset.open!);

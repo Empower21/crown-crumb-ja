@@ -21,7 +21,7 @@
 // <html> gets the class "is-3d" after the first frame is drawn: fade the canvas in on it.
 // Call stage.redraw() after a change when motion is reduced (for example on scroll).
 
-export async function createStage(THREE, { canvas, setup, frame, resize, maxRatio = 2, minRatio = 0.75, startRatio = 1, renderer: options = {}, fov = 28, near = 0.1, far = 200, toneMapping = THREE.ACESFilmicToneMapping }) {
+export async function createStage(THREE, { canvas, setup, frame, resize, maxRatio = 2, minRatio = 0.75, sharpRatio = minRatio, startRatio = 1, renderer: options = {}, fov = 28, near = 0.1, far = 200, toneMapping = THREE.ACESFilmicToneMapping }) {
   const root = document.documentElement;
   const fail = (why) => { console.warn('3D is off:', why); root.classList.remove('is-3d'); root.classList.add('no-3d'); return null; };
 
@@ -51,12 +51,15 @@ export async function createStage(THREE, { canvas, setup, frame, resize, maxRati
     dirty = true;
   }
 
-  // Lower the sharpness when frames stay slow. It never goes back up, so it cannot flicker.
-  let slow = 0, seen = 0;
+  // Lower the sharpness when frames stay slow: down to sharpRatio under 36 frames a second, and below that
+  // only under 14, where the page is hard to use. It never goes back up, so it cannot flicker.
+  let slow = 0, seen = 0, stuck = 0;
   function watch(ms) {
     if (++seen < 40 || ms > 250) return;                  // ignore start-up and pauses
     slow = ms > 28 ? slow + 1 : Math.max(0, slow - 0.5);
-    if (slow > 30 && ratio > minRatio) { ratio = Math.max(minRatio, ratio * 0.8); slow = 0; seen = 0; fit(); draw(0); }   // draw again: resizing clears the canvas
+    stuck = ms > 70 ? stuck + 1 : Math.max(0, stuck - 0.5);
+    const floor = stuck > 30 ? minRatio : sharpRatio;
+    if (slow > 30 && ratio > floor) { ratio = Math.max(floor, ratio * 0.8); slow = 0; stuck = 0; seen = 0; fit(); draw(0); }   // draw again: resizing clears the canvas
   }
 
   function draw(dt) {

@@ -36,7 +36,7 @@ export async function startScene(THREE, addons, shop) {
   for (const q of parts) { q.ink = 1; q.t = 1; }
 
   const stage = await createStage(THREE, {
-    canvas, fov: 24, near: 1, far: 160, maxRatio: 2, startRatio: 1.5, minRatio: Math.min(1, devicePixelRatio || 1), toneMapping: THREE.NeutralToneMapping,
+    canvas, fov: 24, near: 1, far: 160, maxRatio: 2, startRatio: 1.5, sharpRatio: 1.5, minRatio: Math.min(1, devicePixelRatio || 1), toneMapping: THREE.NeutralToneMapping,
     setup({ scene, renderer }) {
       renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
       const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new addons.RoomEnvironment(), .04).texture; pm.dispose();

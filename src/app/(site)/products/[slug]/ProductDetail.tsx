@@ -12,7 +12,8 @@ import { PriceTierSelector } from '@/components/products/PriceTierSelector';
 import { getPriceDisplay } from '@/lib/product-pricing';
 import type { Product } from '@/types';
 import { products } from '@/data/products';
-import { PICKUP_NOTE, DELIVERY_NOTE, PAYMENT_NOTE, payPath, slugKey } from '@/data/christmas';
+import { tierLine } from '@/lib/cart-line';
+import { PICKUP_NOTE, DELIVERY_NOTE, PAYMENT_NOTE, payPath } from '@/data/christmas';
 
 export function ProductDetail({ product }: { product: Product }) {
   const [activeImage, setActiveImage] = useState(0);
@@ -31,25 +32,8 @@ export function ProductDetail({ product }: { product: Product }) {
   const priceDisplay = getPriceDisplay(product);
 
   const handleAddToCart = () => {
-    // When the product has tiers, add a snapshot variant with the chosen tier's
-    // price so the cart shows the right total. The slug stays stable so adding
-    // the same tier twice just bumps the quantity.
-    if (activeTier && !activeTier.quoteOnly && activeTier.priceJMD !== null) {
-      // Use a slug-safe version of the tier label so rental + sale tiers
-      // with the same quantity (e.g., 10x30 canopy) don't collide.
-      const tierKey = slugKey(activeTier.unitLabel);
-      // Colour is part of the variant so purple and green sit on separate cart lines.
-      const colourKey = activeColour ? `::${slugKey(activeColour)}` : '';
-      const variant: Product = {
-        ...product,
-        slug: `${product.slug}::${tierKey}${colourKey}`,
-        name: [product.name, activeTier.unitLabel, activeColour].filter(Boolean).join(' — '),
-        price: activeTier.priceJMD,
-      };
-      addItem(variant);
-    } else {
-      addItem(product);
-    }
+    // Each tier and colour gets its own cart line at its own price.
+    addItem(tierLine(product, activeTier?.unitLabel, activeColour));
     setIsOpen(true);
   };
 

@@ -27,7 +27,7 @@ export function calculateDelivery(
   rushDelivery = false
 ): DeliveryResult {
   const zone = deliveryZones[zoneId];
-  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+  const totalItems = items.reduce((sum, item) => sum + item.quantity * (item.product.contents?.pieces ?? 1), 0);
   const subtotal = items.reduce(
     (sum, item) => sum + (item.product.price || 0) * item.quantity,
     0
@@ -66,7 +66,10 @@ export function calculateDelivery(
   const peakSurcharge = Math.round(baseRate * (peakPercent / 100));
 
   // Bulky item surcharge
-  const bulkyCount = items.filter((item) => item.product.bulkyItem).length;
+  const bulkyCount = items.reduce(
+    (sum, item) => sum + (item.product.contents?.bulky ?? (item.product.bulkyItem ? 1 : 0)),
+    0
+  );
   const bulkySurchargePerItem = isLocalZone(zoneId)
     ? deliveryConfig.bulkyItemSurcharge.local
     : deliveryConfig.bulkyItemSurcharge.international;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X, Plus, Minus, Trash2, ShoppingBag, CreditCard, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { useCart } from '@/context/CartContext';
@@ -14,6 +14,21 @@ export function CartDrawer() {
   const { formatGeoPrice, country } = useGeoPrice();
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  // Keyboard: focus moves into the cart, Escape closes it, focus goes back where it was.
+  useEffect(() => {
+    if (!isOpen) return;
+    const before = document.activeElement as HTMLElement | null;
+    closeButton.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setIsOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      before?.focus({ preventScroll: true });
+    };
+  }, [isOpen, setIsOpen]);
 
   if (!isOpen) return null;
 
@@ -111,7 +126,7 @@ export function CartDrawer() {
       />
 
       {/* Drawer */}
-      <div className="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-crown-dark-card border-l border-crown-dark-surface shadow-2xl flex flex-col animate-slide-in-right">
+      <div role="dialog" aria-modal="true" aria-label="Your cart" className="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-crown-dark-card border-l border-crown-dark-surface shadow-2xl flex flex-col animate-slide-in-right">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-crown-dark-surface">
           <div className="flex items-center gap-3">
@@ -121,6 +136,8 @@ export function CartDrawer() {
             </h2>
           </div>
           <button
+            ref={closeButton}
+            aria-label="Close cart"
             onClick={() => setIsOpen(false)}
             className="p-2 text-crown-muted hover:text-crown-white transition-colors"
           >

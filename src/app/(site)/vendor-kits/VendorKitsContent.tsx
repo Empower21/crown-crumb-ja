@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { vendorKits } from '@/data/vendor-kits';
 import { products } from '@/data/products';
+import { kitLine } from '@/lib/cart-line';
 import { useCart } from '@/context/CartContext';
 import { formatPrice, whatsappLink } from '@/lib/utils';
 
@@ -156,7 +157,7 @@ export function VendorKitsContent() {
                   <button
                     type="button"
                     onClick={() => {
-                      kitProducts.forEach((product) => addItem(product));
+                      addItem(kitLine(kit));
                     }}
                     className={`cc-btn ${style.btn} w-full justify-center`}
                   >

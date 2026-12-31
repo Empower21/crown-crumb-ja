@@ -49,6 +49,8 @@ export interface Product {
   priceTiers?: PriceTier[];
   inStock: boolean;
   bulkyItem?: boolean;
+  /** Set on vendor kit cart lines, so delivery is still estimated on what is inside the kit. */
+  contents?: { pieces: number; bulky: number };
   /**
    * Colours the customer can choose between. Colour never changes the price.
    * When present, the product page shows a colour picker and the chosen

@@ -1,30 +1,24 @@
+// Fonts, metadata and head tags shared by the site's two root layouts:
+// app/(home) is the 3D home page, app/(site) is every other page.
 import type { Metadata } from 'next';
 import { Archivo, Archivo_Black } from 'next/font/google';
 import Script from 'next/script';
-import './globals.css';
-import { Header } from '@/components/layout/Header';
-import { Marquee } from '@/components/layout/Marquee';
-import { Footer } from '@/components/layout/Footer';
-import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
-import { DeeDeeWidget } from '@/components/chat/DeeDeeWidget';
-import { CartProvider } from '@/context/CartContext';
-import { CartDrawer } from '@/components/cart/CartDrawer';
 
-const archivo = Archivo({
+export const archivo = Archivo({
   variable: '--font-archivo',
   weight: ['500', '600', '700', '800'],
   subsets: ['latin'],
   display: 'swap',
 });
 
-const archivoBlack = Archivo_Black({
+export const archivoBlack = Archivo_Black({
   variable: '--font-archivo-black',
   weight: '400',
   subsets: ['latin'],
   display: 'swap',
 });
 
-export const metadata: Metadata = {
+export const siteMetadata: Metadata = {
   title: {
     default:
       'Crown Crumb JA \u2014 Pop-Up Vendor Supplies & Baking Packaging | Kingston, Jamaica',
@@ -100,41 +94,23 @@ const jsonLdString = JSON.stringify({
   priceRange: '$$',
 });
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const fontClasses = `${archivo.variable} ${archivoBlack.variable}`;
+
+export function SharedHead() {
   return (
-    <html
-      lang="en"
-      className={`${archivo.variable} ${archivoBlack.variable} h-full antialiased`}
-    >
-      <head>
-        <Script
-          id="json-ld"
-          type="application/ld+json"
-          strategy="afterInteractive"
-        >
-          {jsonLdString}
-        </Script>
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2551705530484163"
-          crossOrigin="anonymous"
-        />
-      </head>
-      <body className="min-h-full flex flex-col bg-crown-dark text-crown-white">
-        <CartProvider>
-          <Marquee />
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <WhatsAppButton />
-          <DeeDeeWidget />
-          <CartDrawer />
-        </CartProvider>
-      </body>
-    </html>
+    <>
+      <Script
+        id="json-ld"
+        type="application/ld+json"
+        strategy="afterInteractive"
+      >
+        {jsonLdString}
+      </Script>
+      <script
+        async
+        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2551705530484163"
+        crossOrigin="anonymous"
+      />
+    </>
   );
 }

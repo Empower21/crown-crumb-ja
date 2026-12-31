@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getStripe } from '@/lib/stripe';
-import { products } from '@/data/products';
-import type { Product } from '@/types';
+import { priceCartLine } from '@/lib/cart-line';
 import { fallbackRates, getCurrencyForCountry } from '@/data/currency-config';
-import { PICKUP_NOTE, DELIVERY_NOTE, slugKey } from '@/data/christmas';
+import { PICKUP_NOTE, DELIVERY_NOTE } from '@/data/christmas';
 
 export const runtime = 'nodejs';
 
@@ -72,54 +71,27 @@ export async function POST(request: Request) {
   }> = [];
 
   for (const item of body.items) {
-    // Cart slugs look like "<product>", "<product>::<tier>" or
-    // "<product>::<tier>::<colour>". The price and the line name are worked
-    // out here from the catalogue. Anything the browser sends about price or
-    // name is ignored, so an edited request cannot pay less than the tier costs.
-    const [baseSlug, tierKey, colourKey] = String(item.slug ?? '').split('::');
-    const product: Product | undefined = products.find((p) => p.slug === baseSlug);
-    if (!product) {
-      return NextResponse.json({ error: `Unknown product: ${item.slug}` }, { status: 400 });
+    // Price and name come from the catalogue. Anything the browser sends about
+    // price or name is ignored, so an edited request cannot pay less.
+    const line = priceCartLine(item.slug);
+    if (!line.ok) {
+      return NextResponse.json({ error: line.error }, { status: 400 });
     }
 
     if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 500) {
-      return NextResponse.json({ error: `Invalid quantity for ${product.name}` }, { status: 400 });
-    }
-
-    let priceJMD: number | null = product.price;
-    let lineName = product.name;
-    if (tierKey) {
-      const tier = product.priceTiers?.find((t) => slugKey(t.unitLabel) === slugKey(tierKey));
-      if (!tier || tier.quoteOnly) {
-        return NextResponse.json({ error: `Unknown option for ${product.name}` }, { status: 400 });
-      }
-      const colour = colourKey
-        ? product.colours?.find((c) => slugKey(c) === slugKey(colourKey))
-        : undefined;
-      if (colourKey && !colour) {
-        return NextResponse.json({ error: `Unknown colour for ${product.name}` }, { status: 400 });
-      }
-      priceJMD = tier.priceJMD;
-      lineName = [product.name, tier.unitLabel, colour].filter(Boolean).join(' — ');
-    }
-
-    if (priceJMD === null || priceJMD <= 0) {
-      return NextResponse.json(
-        { error: `Cannot charge for ${product.name} — price unavailable` },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: `Invalid quantity for ${line.name}` }, { status: 400 });
     }
 
     // Convert JMD → target currency, then to smallest currency unit (cents).
     // Math.round avoids drift; Stripe rejects fractional minor units.
-    const unitAmount = Math.round(priceJMD * rate * 100);
+    const unitAmount = Math.round(line.priceJMD * rate * 100);
 
     lineItems.push({
       price_data: {
         currency: safeCurrency.toLowerCase(),
         product_data: {
-          name: lineName,
-          images: product.images.length > 0 ? [absoluteImageUrl(product.images[0])] : undefined,
+          name: line.name,
+          images: line.image ? [absoluteImageUrl(line.image)] : undefined,
         },
         unit_amount: unitAmount,
       },

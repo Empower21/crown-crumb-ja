@@ -4,7 +4,7 @@ import { whatsappLink } from '@/lib/utils';
 export const dynamic = 'force-dynamic';
 
 const DEFAULT_MSG =
-  "Hi Crown Crumb! I'd like to order Christmas tins. Please send the pickup schedule.";
+  "Hi Crown Crumb! I'm interested in your products.";
 
 /**
  * GET /wa[?text=<message>]

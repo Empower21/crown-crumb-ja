@@ -52,13 +52,13 @@ export async function createStage(THREE, { canvas, setup, frame, resize, maxRati
   }
 
   // Lower the sharpness when frames stay slow: down to sharpRatio under 36 frames a second, and below that
-  // only under 14, where the page is hard to use. It never goes back up, so it cannot flicker.
+  // only after five seconds under 14, where the page is hard to use. It never goes back up, so it cannot flicker.
   let slow = 0, seen = 0, stuck = 0;
   function watch(ms) {
     if (++seen < 40 || ms > 250) return;                  // ignore start-up and pauses
     slow = ms > 28 ? slow + 1 : Math.max(0, slow - 0.5);
-    stuck = ms > 70 ? stuck + 1 : Math.max(0, stuck - 0.5);
-    const floor = stuck > 30 ? minRatio : sharpRatio;
+    stuck = ms > 70 ? stuck + ms : Math.max(0, stuck - ms * 2);
+    const floor = stuck > 5000 ? minRatio : sharpRatio;
     if (slow > 30 && ratio > floor) { ratio = Math.max(floor, ratio * 0.8); slow = 0; stuck = 0; seen = 0; fit(); draw(0); }   // draw again: resizing clears the canvas
   }
 

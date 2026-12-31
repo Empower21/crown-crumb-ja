@@ -65,7 +65,7 @@ export const siteMetadata: Metadata = {
       'Pop-up vendor supplies and baking packaging in Kingston, Jamaica. All prices in JMD.',
   },
   icons: {
-    icon: '/favicon.ico',
+    icon: { url: '/bear-icon.png', type: 'image/png', sizes: '192x192' },
     apple: '/apple-touch-icon.png',
   },
 };
